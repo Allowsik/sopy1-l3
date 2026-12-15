@@ -1,0 +1,714 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOP1 / L3 · Biblioteka C</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182a36;background:#f6f7f5;font:15px/1.5 system-ui}header{background:#122c36;color:white;position:sticky;top:0;z-index:3}header>div,main{max-width:1280px;margin:auto;display:flex;gap:24px;padding:16px 3%}header>div{align-items:center}strong{font-size:19px;letter-spacing:-.4px}em{color:#7ee1c2;font-style:normal}input{flex:1;min-width:0;padding:11px 15px;border:1px solid #63808a;border-radius:6px;background:#203d49;color:white;font:inherit}input::placeholder{color:#c6d6dc}aside{width:205px;flex-shrink:0;position:sticky;top:99px;align-self:start;max-height:82vh;overflow:auto}article{min-width:0;flex:1}button,select{cursor:pointer;border:1px solid #c8d6d5;border-radius:6px;background:white;color:#16524c;font:600 13px system-ui;padding:8px 11px}button:hover,button.active{background:#d6f1e7;color:#084438}aside button{display:block;text-align:left;width:100%;margin:2px 0;border:none;background:none;padding:10px;font-size:14px}small{font-size:11px;text-transform:uppercase;letter-spacing:1.25px;color:#527271;font-weight:700}header small{color:#9bc5c8}h1{font-size:26px;margin:6px 0 12px;letter-spacing:-.7px}p{margin:6px 0 12px}details{background:white;border:1px solid #d6dfdc;border-radius:8px;margin:10px 0;overflow:hidden}summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:17px;font-weight:650}summary:before{content:'＋';color:#087a66;margin-right:10px}details[open] summary:before{content:'−'}summary span{display:block;font:14px/1.45 system-ui;color:#4d626a;margin:5px 0 0 27px}summary small{float:right;margin:4px 0 0 10px}section{padding:0 18px 16px}pre{padding:16px;margin:0;background:#11262f;color:#e5eff3;overflow:auto;tab-size:4;font:14px/1.6 Consolas,monospace}pre b{color:#ffca88;font-weight:400}pre i{color:#91d7b6;font-style:normal}pre u{color:#8ed4ff;text-decoration:none}pre s{color:#a6bbc5;text-decoration:none}code{color:#006452;font:14px Consolas,monospace}.bar,.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bar{padding:10px 16px;background:#e8f0ed}.bar code{margin-right:auto}.quick{margin-bottom:16px}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #dbe3e1}td:first-child{font-family:Consolas,monospace;color:#115e55}#num{margin-left:auto;color:#63777a;font-size:13px}body.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}#notice{position:fixed;right:20px;bottom:15px;background:#0d6757;color:white;padding:8px 14px;border-radius:6px}#notice:empty{display:none}[hidden]{display:none!important}
+@media(max-width:780px){main{display:block}aside{position:static;width:auto;display:flex;overflow:auto;margin-bottom:12px}aside button{width:auto;white-space:nowrap}aside small,header small{display:none}header>div{gap:10px}strong{font-size:15px}summary small{float:none;display:block;margin:0 0 4px}summary{font-size:16px}pre{font-size:13px}td{overflow-wrap:anywhere}table{table-layout:fixed}}
+@media print{header,aside,.quick,.bar{display:none}pre{white-space:pre-wrap;color:black;background:white}pre *{color:black!important}main{display:block}}
+#guide{background:white;border:1px solid #c9dbd5;border-radius:9px;margin:12px 0;overflow:hidden}#guideBody{padding:16px}#guide h2{font-size:20px;margin:12px 0 4px}#guide .tick{padding:10px 0;display:flex;align-items:flex-start;gap:12px;border-top:1px solid #e3ebe9;cursor:pointer}#guide input{flex:0 0 18px;height:18px;margin:3px 0;accent-color:#006756}#guide input:checked+span{color:#49766d}#guide .quick{margin:12px 0}#guide textarea{width:100%;margin:6px 0;font:14px/1.5 system-ui;border:1px solid #aebfba;border-radius:6px;padding:8px;resize:vertical}#guide progress{flex:1;min-width:45px;accent-color:#006756}#togglePlan,#forward{background:#086859;color:white}#localmsg{font-size:12px;margin-bottom:8px;color:#52666a}#guide td:first-child{font-family:inherit}#guide td{font-size:14px}#score{font-size:13px}</style>
+<header><div><strong>SOP1 <em>/ L3</em></strong><input id="q" type="search" aria-label="Szukaj w kodzie" placeholder="Szukaj w kodzie i opisach…   np. join, maska, votes, deadlock"><small>/ szukaj　Esc wyczyść</small></div></header>
+<main><aside id="nav"><small>Rozdziały</small></aside><article>
+<h1>Wątki, mutexy i sygnały</h1>
+<div id="guide"><div class="bar"><button id="togglePlan" aria-expanded="false">Rozpisz zadanie ↓</button><progress id="done" value="0" max="32"></progress><b id="score"></b><button id="clearPlan">Wyczyść</button></div><div id="guideBody" hidden><p>To plan do próbnej trasy Sailor Twift. Na labach zachowaj kolejność z otrzymanego arkusza. Kliknij nazwę funkcji, żeby zobaczyć kod.</p><div class="quick"><button data-tab="0">Start</button><button data-tab="1">Dane</button><button data-tab="2">Etap 1</button><button data-tab="3">Etap 2</button><button data-tab="4">Etap 3</button><button data-tab="5">Etap 4</button><button data-tab="6">Kontrola</button></div><div class="step" hidden><h2>Pierwsze 5 minut</h2><p>Przeczytaj wszystkie etapy. Zaznacz, co później zmieni warunek końca pętli lub doda drugiego autora danych.</p>
+<label class="tick"><input type="checkbox"><span>Zapisz parametry i zakresy. W próbnej trasie N to liczba scen, M to liczba pozycji na jednej scenie. Indeksy kończą się na N−1 i M−1.</span></label><label class="tick"><input type="checkbox"><span>Wypisz czynności, które mają zachodzić równolegle. Sceny głosują, jedna artystka podróżuje, osobny wątek odbiera sygnały. W pełnej wersji to N + 2 nowe wątki oraz main.</span></label><label class="tick"><input type="checkbox"><span>Zaznacz, co już daje starter. Sprawdź sygnatury funkcji, stałe, końce tablic i makra błędów. Nie definiuj ponownie msleep ani songs.</span></label><label class="tick"><input type="checkbox"><span>Przy każdym etapie zapisz, po czym poznasz sukces. Sprawdź dokładny format wyjścia, limity, zakazane funkcje i wymagane API.</span></label><label class="tick"><input type="checkbox"><span>Zapisz warunek zakończenia każdego wątku. Najpierw pięć głosów i jedna trasa, później STOP. Nie zostawiaj obu warunków w wersji końcowej.</span></label><div class="quick"><button data-row="0">Makra błędów ↗</button><button data-row="1">Walidacja ↗</button><button data-row="28">Układ main ↗</button></div></div><div class="step" hidden><h2>Jak ustalić struktury</h2><p>Dla każdego pola zapisz, ile jest kopii, kto je zmienia, kto czyta i kiedy. Wpisz własny plan poniżej.</p><table><tr><th>Słowa z polecenia</th><th>Co zadeklarować</th><th>Ochrona</th></tr>
+<tr><td>„Każda scena ma…”</td><td>Stage × N, w każdej int *votes długości M</td><td>mutex sceny od etapu 2</td></tr>
+<tr><td>„Każdy wątek losuje…”</td><td>args_t × N z id, seed i SharedData *shared</td><td>Własny seed, bez blokady</td></tr>
+<tr><td>„Wszyscy korzystają…”</td><td>Jeden SharedData z N, M, Stage *stages i maską</td><td>Same wymiary są tylko czytane</td></tr>
+<tr><td>„Po sygnale wszyscy kończą…”</td><td>bool stop w SharedData</td><td>Jeden mutex dla odczytu i zapisu flagi</td></tr>
+<tr><td>„Po zakończeniu wypisz…”</td><td>int songCount w Stage</td><td>Jeden piszący, odczyt po join</td></tr></table>
+<p><b>Jeśli dostaniesz inny wariant</b> • jedna podróżująca osoba to jeden wątek. Jeśli kilka wątków konkuruje o jedną osobę, dodaj wspólny mutex zajętości na cały występ. Głosowanie nadal ma oddzielne blokady. Dwie tablice danych same w sobie nie wymagają dwóch tablic mutexów.</p>
+<label class="tick"><input type="checkbox"><span>Zacznij od jednego egzemplarza zasobu. Skoro każda scena ma M liczników, pojedynczy Stage zawiera int *votes, a SharedData wskazuje na N takich obiektów.</span></label><label class="tick"><input type="checkbox"><span>Oddziel dane wspólne od prywatnych. N, M i stages mają jeden adres dla wszystkich. Numer sceny i seed należą do konkretnego wątku. Indeksy pętli oraz maksimum zostają lokalne.</span></label><label class="tick"><input type="checkbox"><span>Rozpisz funkcje wątków. scene musi znać swoje id i seed, dostaje &args[i]. Sailor Twift i odbiorca sygnałów potrzebują tylko SharedData.</span></label><label class="tick"><input type="checkbox"><span>Przy każdym równoczesnym odczycie i zapisie ustal wspólną blokadę. Jeśli jedyny odczyt nastąpi po join piszącego wątku, osobna blokada jest zbędna.</span></label><div class="quick"><button data-row="20">Struktury trasy ↗</button><button data-row="12">Macierz 2D ↗</button><button data-row="5">Argumenty ↗</button></div></div><div class="step" hidden><h2>Uruchom sceny</h2><p>Cel próbny • dla ./tour 3 1 każda scena po zakończeniu ma dokładnie 5 głosów.</p>
+<label class="tick"><input type="checkbox"><span>Sprawdź argc przed argv. Odrzuć także 3abc i wartości spoza zakresu. Przygotuj N rekordów argumentów, N scen i M wyzerowanych liczników na każdej scenie.</span></label><label class="tick"><input type="checkbox"><span>Przed create ustaw id, własny seed i wskaźnik shared. Uruchom wszystkie sceny w jednej pętli. Join wykonaj w osobnej.</span></label><label class="tick"><input type="checkbox"><span>W scene wylosuj pozycję j z 0…M−1. Tytuł odczytaj z songs[(id+j)%SONG_COUNT]. Do votes używaj j. Po każdym śnie losuj j od nowa.</span></label><label class="tick"><input type="checkbox"><span>W tej wersji zrób dokładnie pięć iteracji. Pomiń STOP i mutexy, jeśli tylko właściciel sceny zmienia jej głosy. Przykład docelowy w bibliotece ma już pętlę bez końca.</span></label><label class="tick"><input type="checkbox"><span>Po joinach zeruj sumę osobno dla każdej sceny. Zwolnij najpierw każdy votes, potem tablicę scen i argumenty. Uruchom dla 2 1 oraz 16 8. Zachowaj działającą wersję.</span></label><div class="quick"><button data-row="2">rand_r i sen ↗</button><button data-row="22">scene ↗</button><button data-row="5">Create i join ↗</button></div></div><div class="step" hidden><h2>Dodaj wspólny zasób</h2><p>Cel próbny • głosy pozostałe oraz zabrane przed zerowaniem dają w sumie 5 × N.</p>
+<label class="tick"><input type="checkbox"><span>Znajdź nowy konflikt. Scena inkrementuje votes[j], artystka czyta cały wiersz i zeruje zwycięzcę. Dodaj mutex do Stage. Zainicjalizuj każdy przed startem i zniszcz po joinach.</span></label><label class="tick"><input type="checkbox"><span>Zabezpiecz obie strony tym samym mutexem. Scena blokuje tylko przy ++. Artystka blokuje przed pierwszym odczytem i zwalnia po wyzerowaniu. take_best robi to samodzielnie.</span></label><label class="tick"><input type="checkbox"><span>Sprawdź {2,5,5} → wybór 1 i stan {2,0,5}. Dla samych zer zwróć −1. Nie używaj −1 jako indeksu. W obu przypadkach zwolnij blokadę.</span></label><label class="tick"><input type="checkbox"><span>Uruchom jedną artystkę przed joinami. Na tym etapie odwiedź sceny od 0 do N−1 tylko raz, z 200 ms przed każdą wizytą. Pomiń jeszcze śpiewanie.</span></label><label class="tick"><input type="checkbox"><span>Do testu zliczaj lokalnie zabrane głosy przed resetem. W main czytaj wyniki po zakończeniu scen i artystki. Usuń pomocnicze wydruki przed oddaniem.</span></label><div class="quick"><button data-row="23">Maksimum ↗</button><button data-row="25">Trasa ↗</button><button data-row="9">Dwa mutexy ↗</button></div></div><div class="step" hidden><h2>Sygnały i zatrzymanie</h2><p>Cel próbny • SIGUSR1 daje spójny raport, Ctrl+C kończy program bez drugiego sygnału.</p>
+<label class="tick"><input type="checkbox"><span>Zanim wprowadzisz pętle nieskończone, dodaj stop = false, mutex flagi, maskę oraz odbiorcę. Zablokuj oba sygnały w main przed pierwszym pthread_create.</span></label><label class="tick"><input type="checkbox"><span>Zamień pięć głosów na pętlę do STOP. Sceny i artystka sprawdzają flagę po każdym śnie. Numer sceny zmieniaj przez (i+1)%N, zaczynając od zera.</span></label><label class="tick"><input type="checkbox"><span>W sigwait sprawdzaj wartość zapisaną do sig. Przy SIGINT ustaw STOP i wyjdź z wątku sygnałowego. Nie trzymaj żadnego mutexa podczas sigwait ani join.</span></label><label class="tick"><input type="checkbox"><span>Na SIGUSR1 zajmij mutexy wszystkich scen rosnąco, skopiuj liczniki, odblokuj i wypisz kopię. Sam mutex flagi nie chroni votes.</span></label><label class="tick"><input type="checkbox"><span>Uruchom ./tour 3 4. W drugim terminalu wyślij kill -USR1 PID. Oczekuj 3 wierszy po 4 liczby. Powtórz, potem Ctrl+C w pierwszym terminalu. Po wszystkich joinach podsumuj i zwolnij zasoby.</span></label><div class="quick"><button data-row="3">Maska ↗</button><button data-row="21">STOP ↗</button><button data-row="27">sigwait ↗</button><button data-row="26">Raport ↗</button><button data-row="28">Joiny ↗</button></div></div><div class="step" hidden><h2>Występ i statystyki</h2><p>Cel próbny • ukończony tekst daje +1 na właściwej scenie, przerwany daje 0.</p>
+<label class="tick"><input type="checkbox"><span>Dodaj songCount do Stage. Przy calloc licznik zaczyna od 0. Tylko artystka go zwiększa. Odczyt w main zaplanuj po join.</span></label><label class="tick"><input type="checkbox"><span>Po zwolnieniu mutexa sceny przelicz lokalny indeks na indeks utworu. Najpierw sprawdź, czy kolejny wers istnieje, następnie odczekaj 250 ms, sprawdź STOP i wypisz wers.</span></label><label class="tick"><input type="checkbox"><span>Jeśli sing_song zwróci false, wyjdź z trasy bez dodatkowego przejazdu. Zwiększ songCount tylko po true.</span></label><label class="tick"><input type="checkbox"><span>Wyślij SIGUSR1 w trakcie występu, potem przerwij następny tekst przez Ctrl+C. Sprawdź, czy głosowanie trwało i czy są statystyki każdej sceny.</span></label><div class="quick"><button data-row="24">Śpiewanie ↗</button><button data-row="25">Integracja ↗</button><button data-row="29">Teksty ↗</button><button data-row="28">Statystyki ↗</button></div></div><div class="step" hidden><h2>Przed oddaniem</h2><p>Przeczytaj wymagania jeszcze raz. Porównaj swój wynik z treścią właściwego arkusza.</p>
+<label class="tick"><input type="checkbox"><span>Skompiluj z -Wall -Wextra -pthread. Sprawdź return NULL, argumenty %d i %s, kody pthread oraz błędy sigaddset, sigemptyset i alokacji.</span></label><label class="tick"><input type="checkbox"><span>Sprawdź, czy każde create ma właściwy adres, a odpowiadający mu join następuje przed free. Nigdy nie przekazuj &i jako identyfikatora zmienianego w pętli.</span></label><label class="tick"><input type="checkbox"><span>Przejdź każdą ścieżkę break, continue i return. Po udanym lock musi nastąpić unlock. Żaden wątek nie może czekać na sygnał po zakończeniu pozostałych.</span></label><label class="tick"><input type="checkbox"><span>Przetestuj minimalne i maksymalne parametry, błędne wejście, raport w trakcie pracy i szybkie zakończenie. Sprawdź dokładnie wyjście i usuń debugowe komunikaty.</span></label><div class="quick"><button data-row="28">Porównaj main ↗</button><button data-row="10">Raport banku ↗</button></div></div><label for="notes"><b>Moja rozpiska</b></label><textarea id="notes" rows="4" placeholder="Obiekt × ile | pola | kto pisze | kto czyta | mutex&#10;Wątek × ile | argument | co powtarza | kiedy kończy&#10;Sygnał | reakcja | co trzeba zablokować&#10;Etap | test | oczekiwany wynik"></textarea><div id="localmsg">Postęp i notatki zapisują się lokalnie w tej przeglądarce.</div><button id="forward">Dalej →</button></div></div><div class="quick" id="shortcuts"></div>
+<div id="help">
+<details open><summary>Co przekazać do pthread_create?<span>Czwarty argument musi wskazywać na obiekt, który odbierzesz w funkcji wątku.</span></summary><section>
+<table><tr><th>Deklaracja w main</th><th>Argument</th><th>W wątku</th></tr>
+<tr><td>SharedData data;</td><td>&amp;data</td><td>SharedData *s = arg;</td></tr>
+<tr><td>SharedData *data = calloc(1, sizeof *data);</td><td>data</td><td>SharedData *s = arg;</td></tr>
+<tr><td>WorkerArgs *a = calloc(N, sizeof *a);</td><td>&amp;a[i]</td><td>WorkerArgs *w = arg;</td></tr>
+<tr><td>sigset_t mask;</td><td>&amp;mask</td><td>sigset_t *m = arg;</td></tr></table>
+<p>Tablica musi żyć aż do ostatniego join. Nie przekazuj adresu licznika pętli. Dla wskaźnika <code>Stage *p</code> zapis <code>p-&gt;votes</code> oznacza <code>p[0].votes</code>.</p></section></details>
+<details><summary>Który mutex zablokować?<span>Jedna komórka, cały wiersz, para zasobów lub raport ze wszystkich scen.</span></summary><section><table>
+<tr><td>votes[i][j]</td><td>Gdy blokada jest na wiersz, zarówno zapis, jak i odczyt chroni mutex[i]. Przy osobnej blokadzie komórki użyj mutex[i][j].</td></tr>
+<tr><td>max + reset</td><td>Blokada od pierwszego odczytu do wyzerowania zwycięzcy. Przy mutexie na komórkę zajmij cały wiersz.</td></tr>
+<tr><td>A → B</td><td>Wyklucz A == B. Wszyscy zajmują mniejszy indeks przed większym. Kwota płynie zgodnie z pierwotnym kierunkiem.</td></tr>
+<tr><td>raport</td><td>Zajmij wszystkie rosnąco, skopiuj liczby, zwolnij, drukuj. Odwrotne zwalnianie to konwencja.</td></tr>
+<tr><td>stop</td><td>Osobny mutex dla zapisu i odczytu. Nie trzymaj go w sigwait, join ani podczas snu.</td></tr>
+<tr><td>songCount</td><td>Jeden piszący, odczyt dopiero po jego join. Jeśli dodasz odczyt na żywo, zsynchronizuj też zapis.</td></tr></table></section></details>
+<details><summary>Program wisi, gubi głosy albo się wyłącza<span>Diagnostyka, kompilacja, sygnały i sanityzery.</span></summary><section>
+<p>Każdy plik .c ma własny main. Zapisz obok niego lab.h, a przy tour.c także tracks.h. Przy starterze z własnym msleep usuń duplikat. Nagłówek lab.h włącz jako pierwszy.</p>
+<pre>gcc -std=gnu11 -Wall -Wextra -g -pthread tour.c -o tour
+./tour 3 4
+# Drugi terminal. Podstaw PID wypisany przez tour.
+kill -USR1 PID
+kill -INT PID
+# Wykrywaj osobno wyścigi i błędy pamięci
+gcc -g -O1 -pthread -fsanitize=thread tour.c -o race
+gcc -g -O1 -pthread -fsanitize=address,undefined tour.c -o mem</pre>
+<p>Uruchom ./race 16 8 lub ./mem 2 1. Wyślij raport podczas piosenki, potem Ctrl+C w połowie tekstu. Przerwany występ nie zwiększa licznika. Dostępność sanitizerów zależy od środowiska.</p>
+<table><tr><td>Segfault</td><td>Sprawdź &amp;args[i], inicjalizację shared przed create i indeksy. votes = 0 zeruje wskaźnik, votes[j] = 0 zeruje licznik.</td></tr>
+<tr><td>Wisi na join</td><td>Czy odbiorca po ustawieniu STOP wychodzi z pętli? Czy każdy worker sprawdza flagę? Czy przed break został unlock?</td></tr>
+<tr><td>USR1 zabija program</td><td>Maska w main przed pierwszym create. Do kill podaj PID procesu. sigwait zwraca kod błędu, numer sygnału zapisuje przez wskaźnik.</td></tr>
+<tr><td>Głosy znikają</td><td>Sprawdź, czy mutex i licznik dotyczą tej samej sceny. Numer iteracji nie jest identyfikatorem wątku.</td></tr></table></section></details>
+</div><div class="quick"><button id="all">Rozwiń wyniki</button><button id="fold">Zwiń</button><button id="wrap">Zawijaj kod</button><span id="num"></span></div><div id="list"><details data-g="Podstawy" data-f="lab.h"><summary><small>lab.h</small>Błędy • ERR, CHECK, HANDLE_ERR<span>Nagłówki, makra i dwa sposoby sygnalizowania błędów.</span></summary><section>Wstaw na początku pliku, przed pozostałymi nagłówkami.</section><div class="bar"><code>lab.h</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz lab.h</button></div><pre>#define _POSIX_C_SOURCE 200809L
+#include &lt;errno.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+<s>// ERR dla funkcji ustawiających errno, np. calloc lub sigaddset.</s>
+<s>// Wywołuj od razu po wykryciu błędu, żeby nie nadpisać errno.</s>
+#define <u>ERR</u>(what) do { <u>perror</u>(what); <u>exit</u>(EXIT_FAILURE); } <b>while</b> (0)
+
+<s>// pthread_* i sigwait zwracają numer błędu bezpośrednio.</s>
+<s>// Obliczamy wyrażenie tylko raz. CHECK jest krótkim aliasem.</s>
+#define <u>HANDLE_ERR</u>(call) do { \
+    <b>int</b> lab_rc_ = (call); \
+    <b>if</b> (lab_rc_ != 0) { \
+        <u>fprintf</u>(stderr, <i>"%s:%d %s: %s\n"</i>, __FILE__, __LINE__, \
+                #call, <u>strerror</u>(lab_rc_)); \
+        <u>exit</u>(EXIT_FAILURE); \
+    } \
+} <b>while</b> (0)
+#define <u>CHECK</u>(call) <u>HANDLE_ERR</u>(call)</pre></details><details data-g="Podstawy" data-f="lab.h"><summary><small>lab.h</small>Walidacja argumentów<span>Zastępuje atoi. Odrzuca pusty argument, 3abc, przepełnienie i wartości poza zakresem.</span></summary><section>W main najpierw sprawdź argc. Użycie w tour.c.</section><div class="bar"><code>lab.h</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz lab.h</button></div><pre><b>static</b> <b>inline</b> <b>void</b> <u>usage</u>(<b>const</b> <b>char</b> *prog)
+{
+    <u>fprintf</u>(stderr, <i>"Usage: %s N M\n"</i>, prog);
+    <u>exit</u>(EXIT_FAILURE);
+}
+
+<b>static</b> <b>inline</b> <b>int</b> <u>number</u>(<b>const</b> <b>char</b> *s, <b>int</b> lo, <b>int</b> hi, <b>const</b> <b>char</b> *prog)
+{
+    <b>char</b> *end;
+    errno = 0;
+    long x = <u>strtol</u>(s, &amp;end, 10);
+    <s>// end == s oznacza brak cyfr. *end != 0 oznacza śmieci na końcu.</s>
+    <b>if</b> (errno == ERANGE || end == s || *end != '\0' || x &lt; lo || x &gt; hi)
+        <u>usage</u>(prog);
+    <b>return</b> (<b>int</b>)x;
+}</pre></details><details data-g="Podstawy" data-f="lab.h"><summary><small>lab.h</small>Losowanie i sen w ms<span>draw zwraca liczbę z [lo, hi]. msleep wznawia sen po EINTR.</span></summary><section>Dla małych zakresów z labu, lo ≤ hi. Przekaż adres prywatnego seed. Jeśli starter ma msleep, zachowaj tylko jedną definicję.</section><div class="bar"><code>lab.h</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz lab.h</button></div><pre><b>static</b> <b>inline</b> <b>int</b> <u>draw</u>(<b>unsigned</b> *seed, <b>int</b> lo, <b>int</b> hi)
+{
+    <s>// +1 uwzględnia górny koniec. Modulo daje niewielkie obciążenie rozkładu.</s>
+    <b>return</b> lo + <u>rand_r</u>(seed) % (hi - lo + 1);
+}
+
+<b>static</b> <b>inline</b> <b>void</b> <u>msleep</u>(<b>unsigned</b> ms)
+{
+    <b>struct</b> timespec t = {
+        .tv_sec = ms / 1000,
+        .tv_nsec = (long)(ms % 1000) * 1000000L
+    };
+    <s>// Po przerwaniu drugi argument dostaje czas pozostały do końca.</s>
+    <b>while</b> (<u>nanosleep</u>(&amp;t, &amp;t) == -1)
+        <b>if</b> (errno != EINTR) <u>ERR</u>(<i>"nanosleep"</i>);
+}</pre></details><details data-g="Podstawy" data-f="lab.h"><summary><small>lab.h</small>Maska dwóch sygnałów<span>Zbuduj zbiór i zablokuj oba sygnały w main przed pierwszym pthread_create.</span></summary><section>Każdy nowy wątek dziedziczy maskę. Sam sigaddset jedynie zmienia zbiór.</section><div class="bar"><code>lab.h</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz lab.h</button></div><pre><b>static</b> <b>inline</b> <b>void</b> <u>block_pair</u>(sigset_t *mask, <b>int</b> first, <b>int</b> second)
+{
+    <b>if</b> (<u>sigemptyset</u>(mask) == -1) <u>ERR</u>(<i>"sigemptyset"</i>);
+    <b>if</b> (<u>sigaddset</u>(mask, first) == -1) <u>ERR</u>(<i>"sigaddset"</i>);
+    <b>if</b> (<u>sigaddset</u>(mask, second) == -1) <u>ERR</u>(<i>"sigaddset"</i>);
+    <u>CHECK</u>(<u>pthread_sigmask</u>(SIG_BLOCK, mask, <b>NULL</b>));
+}</pre></details><details data-g="Kasy" data-f="kasy.c"><summary><small>kasy.c</small>Kasjer • pojedynczy wątek<span>Cena × liczba biletów. Własny rekord każdego kasjera, bez współdzielonego licznika.</span></summary><section>lab.h. Wariant stały to reg-&gt;revenue = reg-&gt;price * reg-&gt;sold zamiast pętli.<p><code>./kasy 4  →  200–800 zł, wielokrotność 10</code></p></section><div class="bar"><code>kasy.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz kasy.c</button></div><pre>#include <i>"lab.h"</i>
+
+<b>typedef</b> <b>struct</b> {
+    <b>int</b> id, price, sold, revenue;
+    <b>unsigned</b> seed;
+} CashRegister;
+
+<s>// Każdy worker zapisuje tylko do swojego rekordu. Nie potrzeba mutexa.</s>
+<b>void</b> *<u>cashier</u>(<b>void</b> *arg)
+{
+    CashRegister *reg = arg;
+    <b>for</b> (<b>int</b> k = 0; k &lt; 5; ++k) {
+        <b>int</b> count = <u>draw</u>(&amp;reg-&gt;seed, 1, 4);
+        <u>msleep</u>(<u>draw</u>(&amp;reg-&gt;seed, 100, 300));
+        reg-&gt;sold += count;
+        reg-&gt;revenue += count * reg-&gt;price;
+        <u>printf</u>(<i>"Cashier %d: sold %d\n"</i>, reg-&gt;id, count);
+    }
+    <b>return</b> <b>NULL</b>; <s>// kończy wyłącznie bieżący wątek</s>
+}</pre></details><details data-g="Kasy" data-f="kasy.c"><summary><small>kasy.c</small>N wątków • argumenty i wyniki<span>Dynamiczne tablice, osobne ziarna i suma po joinach.</span></summary><section>Wymaga cashier i CashRegister. Dla jednego wątku uruchom ./kasy 1.<p><code>./kasy 4  →  200–800 zł, wielokrotność 10</code></p></section><div class="bar"><code>kasy.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz kasy.c</button></div><pre><b>int</b> <u>main</u>(<b>int</b> argc, <b>char</b> **argv)
+{
+    <b>if</b> (argc != 2) { <u>fprintf</u>(stderr, <i>"Usage: %s N\n"</i>, argv[0]); <b>return</b> 1; }
+    <b>int</b> N = <u>number</u>(argv[1], 1, 128, argv[0]);
+    pthread_t *tid = <u>calloc</u>(N, sizeof *tid);
+    CashRegister *regs = <u>calloc</u>(N, sizeof *regs);
+    <b>if</b> (!tid || !regs) <u>ERR</u>(<i>"calloc"</i>);
+    <b>unsigned</b> base = (<b>unsigned</b>)<u>time</u>(<b>NULL</b>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) {
+        regs[i].id = i;
+        regs[i].price = 10;
+        regs[i].seed = base + (<b>unsigned</b>)i;
+        <s>// Nie &amp;regs i nie &amp;i. Każdy dostaje własny trwały element.</s>
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;tid[i], <b>NULL</b>, cashier, &amp;regs[i]));
+    }
+    <b>int</b> sum = 0;
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) {
+        <u>CHECK</u>(<u>pthread_join</u>(tid[i], <b>NULL</b>)); <s>// ten wynik jest już gotowy</s>
+        sum += regs[i].revenue;
+    }
+    <u>printf</u>(<i>"Total: %d\n"</i>, sum);
+    <u>free</u>(regs);
+    <u>free</u>(tid);
+    <b>return</b> 0;
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Skarbiec • pojedynczy mutex<span>Chroniona wpłata do współdzielonego licznika.</span></summary><section>lab.h. Wspólny mutex dla wszystkich wpłacających na to samo konto.<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre>#include <i>"lab.h"</i>
+
+<b>typedef</b> <b>struct</b> { <b>int</b> money; pthread_mutex_t mutex; } Account;
+<b>typedef</b> <b>struct</b> { Account *accounts; <b>int</b> N; } Bank;
+<b>typedef</b> <b>struct</b> { Bank *bank; <b>unsigned</b> seed; <b>int</b> paid; } CashierArgs;
+
+<s>// Wspólny skarbiec to wariant z jednym kontem, zawsze o indeksie 0.</s>
+<b>void</b> <u>deposit</u>(Account *a, <b>int</b> value)
+{
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;a-&gt;mutex));
+    a-&gt;money += value; <s>// odczyt i zapis w tej samej sekcji</s>
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;a-&gt;mutex));
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Kasjerzy • losowe skarbce<span>100 wpłat po 1–50 do losowych kont.</span></summary><section>CashierArgs, Bank, deposit. Dla jednego licznika wywołuj deposit(a, 1).<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre><b>void</b> *<u>cashier</u>(<b>void</b> *arg)
+{
+    CashierArgs *a = arg;
+    <b>for</b> (<b>int</b> k = 0; k &lt; 100; ++k) {
+        <b>int</b> i = <u>draw</u>(&amp;a-&gt;seed, 0, a-&gt;bank-&gt;N - 1);
+        <b>int</b> value = <u>draw</u>(&amp;a-&gt;seed, 1, 50);
+        <u>msleep</u>(<u>draw</u>(&amp;a-&gt;seed, 10, 30)); <s>// blokada nie jest tu potrzebna</s>
+        <u>deposit</u>(&amp;a-&gt;bank-&gt;accounts[i], value);
+        a-&gt;paid += value; <s>// tylko ten wątek zapisuje swój wynik</s>
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Konwojent • odczyt i reset<span>Odbiera saldo każdego konta dokładnie raz.</span></summary><section>Bank. Zebrana kwota może być mniejsza niż suma wszystkich wpłat.<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre><b>typedef</b> <b>struct</b> { Bank *bank; <b>int</b> collected; } Route;
+
+<b>void</b> *<u>collector</u>(<b>void</b> *arg)
+{
+    Route *r = arg;
+    <b>for</b> (<b>int</b> i = 0; i &lt; r-&gt;bank-&gt;N; ++i) {
+        <u>msleep</u>(200);
+        Account *a = &amp;r-&gt;bank-&gt;accounts[i];
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;a-&gt;mutex));
+        <b>int</b> value = a-&gt;money;
+        a-&gt;money = 0; <s>// nikt nie wpłaci między odczytem i zerowaniem</s>
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;a-&gt;mutex));
+        r-&gt;collected += value;
+        <u>printf</u>(<i>"Collected %d from %d\n"</i>, value, i);
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Dwa mutexy • przelew i Bitronka<span>Blokuj mniejszy indeks jako pierwszy. Kierunek przelewu pozostaje niezależny od kolejności blokowania.</span></summary><section>Bank. Dla zamiany zmień tylko operację wewnątrz sekcji. Nie blokuj dwa razy tego samego mutexa.<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre><b>bool</b> <u>transfer</u>(Bank *b, <b>int</b> from, <b>int</b> to, <b>int</b> amount)
+{
+    <b>if</b> (from &lt; 0 || from &gt;= b-&gt;N || to &lt; 0 || to &gt;= b-&gt;N ||
+        from == to || amount &lt;= 0) <b>return</b> <b>false</b>;
+    <b>int</b> lo = from &lt; to ? from : to;
+    <b>int</b> hi = from &lt; to ? to : from;
+    Account *a = b-&gt;accounts;
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;a[lo].mutex));
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;a[hi].mutex));
+    <b>bool</b> ok = a[from].money &gt;= amount;
+    <b>if</b> (ok) {
+        a[from].money -= amount;
+        a[to].money += amount;
+    }
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;a[hi].mutex));
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;a[lo].mutex));
+    <b>return</b> ok;
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Wszystkie mutexy • suma kont<span>Spójny odczyt mimo równoległych przelewów.</span></summary><section>Bank. Każda operacja wielokontowa zajmuje blokady rosnąco.<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre><b>int</b> <u>print_total</u>(Bank *b)
+{
+    <b>for</b> (<b>int</b> i = 0; i &lt; b-&gt;N; ++i)
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;b-&gt;accounts[i].mutex));
+    <b>int</b> sum = 0;
+    <b>for</b> (<b>int</b> i = 0; i &lt; b-&gt;N; ++i) sum += b-&gt;accounts[i].money;
+    <b>for</b> (<b>int</b> i = b-&gt;N - 1; i &gt;= 0; --i)
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;b-&gt;accounts[i].mutex));
+    <u>printf</u>(<i>"Remaining: %d\n"</i>, sum);
+    <b>return</b> sum;
+}</pre></details><details data-g="Bank" data-f="bank.c"><summary><small>bank.c</small>Test banku • init i destroy<span>Dwie kasy, trzy konta i konwojent. Sprawdza bilans po joinach.</span></summary><section>Pełny bank.c. Oczekuj OK niezależnie od kolejności wykonania.<p><code>./bank  →  ostatnia linia zawiera OK</code></p></section><div class="bar"><code>bank.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz bank.c</button></div><pre><b>int</b> <u>main</u>(<b>void</b>)
+{
+    Account accounts[3] = {0};
+    Bank b = {accounts, 3};
+    <b>for</b> (<b>int</b> i = 0; i &lt; b.N; ++i)
+        <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;accounts[i].mutex, <b>NULL</b>));
+    pthread_t t[2], car;
+    CashierArgs args[2] = {{&amp;b, 11, 0}, {&amp;b, 12, 0}};
+    Route route = {&amp;b, 0};
+    <b>for</b> (<b>int</b> i = 0; i &lt; 2; ++i)
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;t[i], <b>NULL</b>, cashier, &amp;args[i]));
+    <u>CHECK</u>(<u>pthread_create</u>(&amp;car, <b>NULL</b>, collector, &amp;route));
+    <u>msleep</u>(100);
+    <u>transfer</u>(&amp;b, 2, 0, 1); <s>// może się nie udać przy pustym koncie</s>
+    <b>for</b> (<b>int</b> i = 0; i &lt; 2; ++i) <u>CHECK</u>(<u>pthread_join</u>(t[i], <b>NULL</b>));
+    <u>CHECK</u>(<u>pthread_join</u>(car, <b>NULL</b>));
+    <b>bool</b> ok = <u>print_total</u>(&amp;b) + route.collected == args[0].paid + args[1].paid;
+    <u>printf</u>(<i>"Collected: %d, %s\n"</i>, route.collected, ok ? <i>"OK"</i> : <i>"ERROR"</i>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; b.N; ++i)
+        <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;accounts[i].mutex));
+    <b>return</b> !ok;
+}</pre></details><details data-g="Macierz" data-f="matrix.c"><summary><small>matrix.c</small>Tablica 2D • mutex na komórkę<span>Płaska alokacja N × M. Indeks to i * M + j.</span></summary><section>lab.h. Dla mutexa na wiersz zobacz Stage w tour.c.<p><code>./matrix  →  1</code></p></section><div class="bar"><code>matrix.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz matrix.c</button></div><pre>#include <i>"lab.h"</i>
+
+<s>// Wersja dynamiczna. Każda komórka ma osobny mutex.</s>
+<s>// Jedna płaska alokacja, bez osobnego malloc dla każdego wiersza.</s>
+<b>typedef</b> <b>struct</b> { <b>int</b> value; pthread_mutex_t mu; } Cell;
+<b>typedef</b> <b>struct</b> { <b>int</b> rows, cols; Cell *cells; } Matrix;
+
+Cell *<u>at</u>(Matrix *m, <b>int</b> i, <b>int</b> j)
+{
+    <s>// Dla 3 × 4 komórka [1][2] leży pod indeksem 1*4+2 = 6.</s>
+    <b>return</b> &amp;m-&gt;cells[i * m-&gt;cols + j];
+}
+
+<b>void</b> <u>init_matrix</u>(Matrix *m, <b>int</b> n, <b>int</b> k)
+{
+    <b>if</b> (n &lt; 1 || n &gt; 256 || k &lt; 1 || k &gt; 256) <u>exit</u>(EXIT_FAILURE);
+    m-&gt;rows = n;
+    m-&gt;cols = k;
+    m-&gt;cells = <u>calloc</u>(n * k, sizeof *m-&gt;cells);
+    <b>if</b> (!m-&gt;cells) <u>ERR</u>(<i>"calloc"</i>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; n; ++i)
+        <b>for</b> (<b>int</b> j = 0; j &lt; k; ++j)
+            <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;<u>at</u>(m,i,j)-&gt;mu, <b>NULL</b>));
+}</pre></details><details data-g="Macierz" data-f="matrix.c"><summary><small>matrix.c</small>Macierz • komórka lub wiersz<span>Zwiększ jedną wartość albo zsumuj spójnie cały wiersz.</span></summary><section>Matrix, at. Zakładamy poprawne indeksy. Przy wielu wierszach zajmuj blokady rosnąco po i, potem j.<p><code>./matrix  →  1</code></p></section><div class="bar"><code>matrix.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz matrix.c</button></div><pre><b>void</b> <u>vote</u>(Matrix *m, <b>int</b> i, <b>int</b> j)
+{
+    Cell *c = <u>at</u>(m, i, j);
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;c-&gt;mu));
+    ++c-&gt;value;
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;c-&gt;mu));
+}
+
+<b>int</b> <u>row_sum</u>(Matrix *m, <b>int</b> i)
+{
+    <b>for</b> (<b>int</b> j = 0; j &lt; m-&gt;cols; ++j)
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;<u>at</u>(m,i,j)-&gt;mu));
+    <b>int</b> sum = 0;
+    <b>for</b> (<b>int</b> j = 0; j &lt; m-&gt;cols; ++j) sum += <u>at</u>(m,i,j)-&gt;value;
+    <b>for</b> (<b>int</b> j = m-&gt;cols - 1; j &gt;= 0; --j)
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;<u>at</u>(m,i,j)-&gt;mu));
+    <b>return</b> sum;
+}</pre></details><details data-g="Macierz" data-f="matrix.c"><summary><small>matrix.c</small>Macierz • test i sprzątanie<span>Przykład 3 × 4, wynik 1.</span></summary><section>W programie wielowątkowym destroy dopiero po joinach.<p><code>./matrix  →  1</code></p></section><div class="bar"><code>matrix.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz matrix.c</button></div><pre><b>void</b> <u>destroy_matrix</u>(Matrix *m)
+{
+    <b>for</b> (<b>int</b> i = 0; i &lt; m-&gt;rows; ++i)
+        <b>for</b> (<b>int</b> j = 0; j &lt; m-&gt;cols; ++j)
+            <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;<u>at</u>(m,i,j)-&gt;mu));
+    <u>free</u>(m-&gt;cells);
+}
+
+<b>int</b> <u>main</u>(<b>void</b>)
+{
+    Matrix m;
+    <u>init_matrix</u>(&amp;m, 3, 4);
+    <u>vote</u>(&amp;m, 1, 2);
+    <u>printf</u>(<i>"%d\n"</i>, <u>row_sum</u>(&amp;m, 1));
+    <u>destroy_matrix</u>(&amp;m);
+    <b>return</b> 0;
+}</pre></details><details data-g="Sygnały" data-f="signals.c"><summary><small>signals.c</small>SIGINT i SIGQUIT • licznik<span>Odbiorca korzysta z sigwait bez asynchronicznego handlera.</span></summary><section>lab.h. Ctrl+C zwiększa licznik, Ctrl+\ kończy.<p><code>./signals 3  →  trzy razy Ctrl+C    |    ./signals  →  Ctrl+C, Ctrl+\</code></p></section><div class="bar"><code>signals.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz signals.c</button></div><pre>#include <i>"lab.h"</i>
+
+<s>// Uruchom ./signals dla Ctrl+C i Ctrl+\ . Argument 3 kończy po trzech SIGINT.</s>
+<b>void</b> *<u>counter</u>(<b>void</b> *arg)
+{
+    <b>const</b> sigset_t *mask = arg; <s>// już wskaźnik, więc bez &amp; w sigwait</s>
+    <b>int</b> count = 0;
+    <b>for</b> (;;) {
+        <b>int</b> sig;
+        <u>CHECK</u>(<u>sigwait</u>(mask, &amp;sig));
+        <b>if</b> (sig == SIGQUIT) <b>break</b>;
+        <b>if</b> (sig == SIGINT) <u>printf</u>(<i>"Counter: %d\n"</i>, ++count);
+    }
+    <u>printf</u>(<i>"Final: %d\n"</i>, count);
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Sygnały" data-f="signals.c"><summary><small>signals.c</small>Ctrl+C × 3 albo licznik w wątku<span>Pierwsza ścieżka używa sigwait w main. Druga kończy po SIGQUIT.</span></summary><section>counter i lab.h. Wysyłaj kolejne sygnały po wydruku, bo identyczne oczekujące sygnały standardowe mogą się zlać.<p><code>./signals 3  →  trzy razy Ctrl+C    |    ./signals  →  Ctrl+C, Ctrl+\</code></p></section><div class="bar"><code>signals.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz signals.c</button></div><pre><b>int</b> <u>main</u>(<b>int</b> argc, <b>char</b> **argv)
+{
+    sigset_t mask;
+    <b>if</b> (argc == 2 &amp;&amp; <u>strcmp</u>(argv[1], <i>"3"</i>) == 0) {
+        <b>if</b> (<u>sigemptyset</u>(&amp;mask) == -1) <u>ERR</u>(<i>"sigemptyset"</i>);
+        <b>if</b> (<u>sigaddset</u>(&amp;mask, SIGINT) == -1) <u>ERR</u>(<i>"sigaddset"</i>);
+        <u>CHECK</u>(<u>pthread_sigmask</u>(SIG_BLOCK, &amp;mask, <b>NULL</b>));
+        <u>puts</u>(<i>"Ctrl+C x3"</i>);
+        <b>for</b> (<b>int</b> i = 1; i &lt;= 3; ++i) {
+            <b>int</b> sig;
+            <u>CHECK</u>(<u>sigwait</u>(&amp;mask, &amp;sig));
+            <u>printf</u>(<i>"SIGINT %d/3\n"</i>, i);
+        }
+    } <b>else</b> {
+        <u>block_pair</u>(&amp;mask, SIGINT, SIGQUIT);
+        <u>puts</u>(<i>"SIGINT +1, SIGQUIT stop"</i>);
+        pthread_t tid;
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;tid, <b>NULL</b>, counter, &amp;mask));
+        <u>CHECK</u>(<u>pthread_join</u>(tid, <b>NULL</b>)); <s>// mask żyje do końca wątku</s>
+    }
+    <u>puts</u>(<i>"Goodbye!"</i>);
+    <b>return</b> 0;
+}</pre></details><details data-g="STOP" data-f="workers.c"><summary><small>workers.c</small>Flaga STOP • wersja minimalna<span>Jedna struktura, jeden mutex i trzy wątki robocze.</span></summary><section>lab.h. Flaga jest czytana i zapisywana pod tym samym mutexem.<p><code>./workers  →  Ctrl+\ raport, Ctrl+C trzy komunikaty Finishing</code></p></section><div class="bar"><code>workers.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz workers.c</button></div><pre>#include <i>"lab.h"</i>
+<b>typedef</b> <b>struct</b> {
+    sigset_t mask;
+    <b>bool</b> stop;
+    pthread_mutex_t mutex;
+} SharedData;
+<b>typedef</b> <b>struct</b> { <b>int</b> id; SharedData *shared; } WorkerArgs;
+
+<b>void</b> <u>set_stop</u>(SharedData *s)
+{
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;s-&gt;mutex));
+    s-&gt;stop = <b>true</b>;
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;s-&gt;mutex));
+}
+
+<b>bool</b> <u>should_stop</u>(SharedData *s)
+{
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;s-&gt;mutex));
+    <b>bool</b> result = s-&gt;stop;    <s>// kopię można czytać już poza blokadą</s>
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;s-&gt;mutex));
+    <b>return</b> result;
+}</pre></details><details data-g="STOP" data-f="workers.c"><summary><small>workers.c</small>Trzech pracowników • pętla STOP<span>Po każdym śnie sprawdza flagę pod mutexem.</span></summary><section>WorkerArgs, should_stop, lab.h. Wątek kończy się przez return NULL.<p><code>./workers  →  Ctrl+\ raport, Ctrl+C trzy komunikaty Finishing</code></p></section><div class="bar"><code>workers.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz workers.c</button></div><pre><b>void</b> *<u>worker</u>(<b>void</b> *arg)
+{
+    WorkerArgs *a = arg;
+    <b>for</b> (;;) {
+        <u>msleep</u>(500);
+        <b>if</b> (<u>should_stop</u>(a-&gt;shared)) <b>break</b>;
+        <u>printf</u>(<i>"Worker %d: Working...\n"</i>, a-&gt;id);
+    }
+    <u>printf</u>(<i>"Worker %d: Finishing...\n"</i>, a-&gt;id);
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="STOP" data-f="workers.c"><summary><small>workers.c</small>Pracownicy • sterowanie i main<span>SIGQUIT wypisuje status. SIGINT budzi odbiorcę, który ustawia STOP i wraca.</span></summary><section>workers.c. Dołączenie pracowników przed destroy zapobiega użyciu zwolnionej pamięci.<p><code>./workers  →  Ctrl+\ raport, Ctrl+C trzy komunikaty Finishing</code></p></section><div class="bar"><code>workers.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz workers.c</button></div><pre><b>void</b> *<u>receiver</u>(<b>void</b> *arg)
+{
+    SharedData *s = arg;
+    <b>for</b> (;;) {
+        <b>int</b> sig;
+        <u>CHECK</u>(<u>sigwait</u>(&amp;s-&gt;mask, &amp;sig));
+        <b>if</b> (sig == SIGINT) {
+            <u>set_stop</u>(s);
+            <b>return</b> <b>NULL</b>;
+        }
+        <u>puts</u>(<i>"Workers are still working!"</i>);
+    }
+}
+
+<b>int</b> <u>main</u>(<b>void</b>)
+{
+    SharedData data = {.stop = <b>false</b>};
+    <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;data.mutex, <b>NULL</b>));
+    <u>block_pair</u>(&amp;data.mask, SIGINT, SIGQUIT);
+    pthread_t tid, ids[3];
+    WorkerArgs workers[3];
+    <u>CHECK</u>(<u>pthread_create</u>(&amp;tid, <b>NULL</b>, receiver, &amp;data));
+    <b>for</b> (<b>int</b> i = 0; i &lt; 3; ++i) {
+        workers[i] = (WorkerArgs){i, &amp;data};
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;ids[i], <b>NULL</b>, worker, &amp;workers[i]));
+    }
+    <u>CHECK</u>(<u>pthread_join</u>(tid, <b>NULL</b>));
+    <b>for</b> (<b>int</b> i = 0; i &lt; 3; ++i) <u>CHECK</u>(<u>pthread_join</u>(ids[i], <b>NULL</b>));
+    <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;data.mutex));
+    <u>puts</u>(<i>"Goodbye!"</i>);
+    <b>return</b> 0;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Struktury • Stage, SharedData, args_t<span>Dane scen, argumenty pracownika i wspólna flaga STOP.</span></summary><section>lab.h + tracks.h. W tej wersji main ma obiekt shared, a wątki otrzymują jego adres.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre>#include <i>"lab.h"</i>   <s>// Zawsze pierwszy, ustawia _POSIX_C_SOURCE.</s>
+#include <i>"tracks.h"</i>
+
+<b>typedef</b> <b>struct</b> {
+    <b>int</b> *votes;              <s>// M lokalnych liczników, początkowo 0</s>
+    pthread_mutex_t mutex;   <s>// chroni TYLKO votes tej sceny</s>
+    <b>int</b> songCount;           <s>// pisze tylko Sailor Twift, main czyta po join</s>
+} Stage;
+
+<b>typedef</b> <b>struct</b> {
+    Stage *stages;           <s>// N scen, jedna wspólna tablica</s>
+    <b>int</b> N, M;
+    <b>bool</b> stop;
+    pthread_mutex_t mutex;   <s>// chroni TYLKO stop</s>
+    sigset_t mask;
+} SharedData;
+
+<b>typedef</b> <b>struct</b> {
+    pthread_t tid;
+    <b>int</b> id;
+    <b>unsigned</b> seed;           <s>// stan generatora prywatny dla tej sceny</s>
+    SharedData *shared;      <s>// ten sam adres dla wszystkich</s>
+} args_t;</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>STOP • zapis i odczyt<span>Dwie funkcje do współpracy wątków. Worker sprawdza flagę po każdym opóźnieniu.</span></summary><section>Wymaga SharedData i zainicjalizowanego mutex. Nie zwracaj wyniku przed unlock.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>void</b> <u>set_stop</u>(SharedData *s)
+{
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;s-&gt;mutex));
+    s-&gt;stop = <b>true</b>;
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;s-&gt;mutex));
+}
+
+<b>bool</b> <u>should_stop</u>(SharedData *s)
+{
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;s-&gt;mutex));
+    <b>bool</b> result = s-&gt;stop;    <s>// kopię można czytać już poza blokadą</s>
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;s-&gt;mutex));
+    <b>return</b> result;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Scena • głosowanie w pętli<span>Wątek losuje tytuł, potem oddaje głos co 100–300 ms.</span></summary><section>args_t, Stage, tracks.h, should_stop. Dla etapu 1 zamień pętlę na 5 iteracji.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>void</b> *<u>scene</u>(<b>void</b> *arg)
+{
+    args_t *a = arg;
+    SharedData *s = a-&gt;shared;
+    Stage *stage = &amp;s-&gt;stages[a-&gt;id]; <s>// stała scena, niezależna od iteracji</s>
+    <b>int</b> j = <u>draw</u>(&amp;a-&gt;seed, 0, s-&gt;M - 1);
+    <b>int</b> index = (a-&gt;id + j) % SONG_COUNT;
+    <u>printf</u>(<i>"Stage %d: %s\n"</i>, a-&gt;id, songs[index].title);
+
+    <b>for</b> (;;) {
+        <u>msleep</u>(<u>draw</u>(&amp;a-&gt;seed, 100, 300));
+        <b>if</b> (<u>should_stop</u>(s)) <b>break</b>;
+        j = <u>draw</u>(&amp;a-&gt;seed, 0, s-&gt;M - 1); <s>// nowe losowanie przy każdym głosie</s>
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;stage-&gt;mutex));
+        ++stage-&gt;votes[j];              <s>// lokalny indeks, nie index z katalogu</s>
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;stage-&gt;mutex));
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Maksimum i zerowanie<span>Zwraca pierwszy indeks największej dodatniej wartości lub −1 dla samych zer.</span></summary><section>Stage i M. Funkcja sama blokuje scenę. Wywołaj bez trzymania jej mutexa.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>int</b> <u>take_best</u>(Stage *stage, <b>int</b> M)
+{
+    <b>int</b> best = -1, max = 0;
+    <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;stage-&gt;mutex));
+    <s>// Całe szukanie oraz reset muszą odbywać się pod jednym lockiem.</s>
+    <b>for</b> (<b>int</b> j = 0; j &lt; M; ++j) {
+        <b>if</b> (stage-&gt;votes[j] &gt; max) {  <s>// &gt;= wybrałoby ostatni remis</s>
+            max = stage-&gt;votes[j];
+            best = j;
+        }
+    }
+    <b>if</b> (best != -1) stage-&gt;votes[best] = 0;
+    <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;stage-&gt;mutex)); <s>// także gdy best == -1</s>
+    <b>return</b> best;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Przerwanie występu • tablica napisów<span>Wypisuje kolejne wersy. false oznacza przerwanie, true cały utwór.</span></summary><section>tracks.h, should_stop. Nie trzymaj mutexa sceny w trakcie występu.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>bool</b> <u>sing_song</u>(SharedData *s, <b>int</b> id, <b>int</b> index)
+{
+    <b>const</b> Song *song = &amp;songs[index];
+    <s>// Najpierw NULL, dopiero potem sen. Bez dodatkowych 250 ms na końcu.</s>
+    <b>for</b> (<b>int</b> k = 0; song-&gt;lines[k] != <b>NULL</b>; ++k) {
+        <u>msleep</u>(250);
+        <b>if</b> (<u>should_stop</u>(s)) <b>return</b> <b>false</b>;
+        <u>printf</u>(<i>"Stage %d: %s\n"</i>, id, song-&gt;lines[k]);
+    }
+    <b>return</b> <b>true</b>;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Sailor Twift • cykliczny przejazd<span>Jeden wątek obsługuje wszystkie sceny kolejno od zera.</span></summary><section>take_best, sing_song, should_stop. Dla jednego obiegu użyj i &lt; s-&gt;N i ++i.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>void</b> *<u>sailor_twift</u>(<b>void</b> *arg)
+{
+    SharedData *s = arg; <s>// main przekazuje bezpośrednio wskaźnik na SharedData</s>
+    <b>for</b> (<b>int</b> i = 0; ; i = (i + 1) % s-&gt;N) {
+        <u>msleep</u>(200);
+        <b>if</b> (<u>should_stop</u>(s)) <b>break</b>;
+        Stage *stage = &amp;s-&gt;stages[i];
+        <b>int</b> j = <u>take_best</u>(stage, s-&gt;M);
+        <b>if</b> (j == -1) <b>continue</b>;  <s>// for nadal wykona aktualizację i</s>
+        <b>int</b> index = (i + j) % SONG_COUNT;
+        <u>printf</u>(<i>"Stage %d: Now playing %s\n"</i>, i, songs[index].title);
+        <b>if</b> (!<u>sing_song</u>(s, i, index)) <b>break</b>; <s>// nie doliczaj przerwanego</s>
+        ++stage-&gt;songCount;
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Raport • spójna macierz głosów<span>Zajmuje N blokad, kopiuje N × M liczb, zwalnia blokady i dopiero drukuje.</span></summary><section>Limity z main to 16 × 8. Większe dane wymagają większego bufora. Nie kopiuj mutexów.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>void</b> <u>print_votes</u>(SharedData *s)
+{
+    <b>int</b> copy[16][8];
+    <b>for</b> (<b>int</b> i = 0; i &lt; s-&gt;N; ++i)
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;s-&gt;stages[i].mutex));
+    <b>for</b> (<b>int</b> i = 0; i &lt; s-&gt;N; ++i)
+        <u>memcpy</u>(copy[i], s-&gt;stages[i].votes, s-&gt;M * <u>sizeof</u>(<b>int</b>));
+    <b>for</b> (<b>int</b> i = s-&gt;N - 1; i &gt;= 0; --i)
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;s-&gt;stages[i].mutex));
+
+    <s>// flockfile chroni ciąg printf przed przeplataniem, nie chroni głosów.</s>
+    <u>flockfile</u>(stdout);
+    <b>for</b> (<b>int</b> i = 0; i &lt; s-&gt;N; ++i) {
+        <u>printf</u>(<i>"Stage %d:"</i>, i);
+        <b>for</b> (<b>int</b> j = 0; j &lt; s-&gt;M; ++j) <u>printf</u>(<i>" %d"</i>, copy[i][j]);
+        <u>putchar</u>('\n');
+    }
+    <u>funlockfile</u>(stdout);
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Wątek sygnałowy • SIGINT i SIGUSR1<span>Ctrl+C zatrzymuje wszystkich, USR1 drukuje raport.</span></summary><section>W main wywołaj block_pair przed utworzeniem wątków. Nigdy nie czekaj w sigwait z zajętym mutexem.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>void</b> *<u>signal_thread</u>(<b>void</b> *arg)
+{
+    SharedData *s = arg;
+    <b>for</b> (;;) {
+        <b>int</b> sig;
+        <u>CHECK</u>(<u>sigwait</u>(&amp;s-&gt;mask, &amp;sig)); <s>// kod błędu do CHECK, sygnał do sig</s>
+        <b>if</b> (sig == SIGINT) {
+            <u>set_stop</u>(s);
+            <b>break</b>;                     <s>// inaczej main utknie na join</s>
+        }
+        <b>if</b> (sig == SIGUSR1) <u>print_votes</u>(s);
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Trasa" data-f="tour.c"><summary><small>tour.c</small>Main • alokacja, create, join, destroy<span>Kompletny cykl życia programu. N wątków scen, Sailor Twift i odbiorca sygnałów.</span></summary><section>Wszystkie fragmenty tour.c oraz oba nagłówki. W tej wersji shared jest obiektem na stosie.<p><code>./tour 3 4  →  w drugim terminalu kill -USR1 PID, potem Ctrl+C w pierwszym</code></p></section><div class="bar"><code>tour.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tour.c</button></div><pre><b>int</b> <u>main</u>(<b>int</b> argc, <b>char</b> **argv)
+{
+    <b>if</b> (argc != 3) <u>usage</u>(argv[0]);
+    <b>int</b> N = <u>number</u>(argv[1], 2, 16, argv[0]);
+    <b>int</b> M = <u>number</u>(argv[2], 1, 8, argv[0]);
+    SharedData shared = {.N = N, .M = M, .stop = <b>false</b>};
+    <u>block_pair</u>(&amp;shared.mask, SIGINT, SIGUSR1);
+    <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;shared.mutex, <b>NULL</b>));
+
+    args_t *args = <u>calloc</u>(N, sizeof *args);
+    shared.stages = <u>calloc</u>(N, sizeof *shared.stages);
+    <b>if</b> (!args || !shared.stages) <u>ERR</u>(<i>"calloc"</i>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) {
+        Stage *stage = &amp;shared.stages[i];
+        stage-&gt;votes = <u>calloc</u>(M, sizeof *stage-&gt;votes);
+        <b>if</b> (!stage-&gt;votes) <u>ERR</u>(<i>"calloc"</i>);
+        <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;stage-&gt;mutex, <b>NULL</b>));
+    }
+
+    <u>printf</u>(<i>"PID %ld\n"</i>, (long)<u>getpid</u>());
+    <u>fflush</u>(stdout);
+    <b>unsigned</b> base = (<b>unsigned</b>)<u>time</u>(<b>NULL</b>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) {
+        args[i].id = i;
+        args[i].seed = base + (<b>unsigned</b>)i;
+        args[i].shared = &amp;shared; <s>// jeden wspólny obiekt</s>
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;args[i].tid, <b>NULL</b>, scene, &amp;args[i]));
+    }
+    pthread_t artist, receiver;
+    <u>CHECK</u>(<u>pthread_create</u>(&amp;artist, <b>NULL</b>, sailor_twift, &amp;shared));
+    <u>CHECK</u>(<u>pthread_create</u>(&amp;receiver, <b>NULL</b>, signal_thread, &amp;shared));
+
+    <u>CHECK</u>(<u>pthread_join</u>(receiver, <b>NULL</b>)); <s>// wraca po SIGINT</s>
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) <u>CHECK</u>(<u>pthread_join</u>(args[i].tid, <b>NULL</b>));
+    <u>CHECK</u>(<u>pthread_join</u>(artist, <b>NULL</b>));
+    <s>// Dopiero teraz serialny odczyt i zwalnianie bez blokad.</s>
+    <b>int</b> total = 0;
+    <b>for</b> (<b>int</b> i = 0; i &lt; N; ++i) {
+        Stage *stage = &amp;shared.stages[i];
+        <b>int</b> left = 0;
+        <b>for</b> (<b>int</b> j = 0; j &lt; M; ++j) left += stage-&gt;votes[j];
+        <u>printf</u>(<i>"Stage %d: %d votes, %d songs completed\n"</i>, i, left, stage-&gt;songCount);
+        total += stage-&gt;songCount;
+        <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;stage-&gt;mutex));
+        <u>free</u>(stage-&gt;votes);
+    }
+    <u>printf</u>(<i>"Total songs: %d\n"</i>, total);
+    <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;shared.mutex));
+    <u>free</u>(shared.stages);
+    <u>free</u>(args);
+    <b>return</b> 0;
+}</pre></details><details data-g="Trasa" data-f="tracks.h"><summary><small>tracks.h</small>Katalog utworów • Song<span>Przykładowe dane, tytuły i teksty zakończone NULL.</span></summary><section>Zapisz jako tracks.h obok tour.c.</section><div class="bar"><code>tracks.h</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz tracks.h</button></div><pre>#ifndef TRACKS_H
+#define TRACKS_H
+<s>// Dane testowe. Ostatni element każdego tekstu musi być NULL.</s>
+<s>// Odpowiednik songs.h bez drugiej definicji msleep.</s>
+#include &lt;stddef.h&gt;
+<b>typedef</b> <b>struct</b> { <b>const</b> <b>char</b> *title; <b>const</b> <b>char</b> *lines[5]; } Song;
+enum { SONG_COUNT = 8 };
+<b>static</b> <b>const</b> Song songs[SONG_COUNT] = {
+    {<i>"Night Bus"</i>, {<i>"Last bus at nine"</i>, <i>"I walked the line"</i>, <b>NULL</b>}},
+    {<i>"Red Light"</i>, {<i>"Traffic slows"</i>, <i>"The river glows"</i>, <b>NULL</b>}},
+    {<i>"Paper Moon"</i>, {<i>"Paper moon"</i>, <i>"Cardboard sky"</i>, <i>"Hold the ladder"</i>, <b>NULL</b>}},
+    {<i>"North"</i>, {<i>"One small compass"</i>, <i>"Two lost friends"</i>, <b>NULL</b>}},
+    {<i>"Rain"</i>, {<i>"Rain on the roof"</i>, <i>"Rain on the keys"</i>, <b>NULL</b>}},
+    {<i>"Echo"</i>, {<i>"Call my name"</i>, <i>"Once"</i>, <i>"Twice"</i>, <i>"Again"</i>, <b>NULL</b>}},
+    {<i>"Daybreak"</i>, {<i>"Lights go out"</i>, <i>"Day rolls in"</i>, <b>NULL</b>}},
+    {<i>"Tickets"</i>, {<i>"Row thirteen"</i>, <i>"Seat sixteen"</i>, <b>NULL</b>}}
+};
+#endif</pre></details><details data-g="Bitronka" data-f="polki.c"><summary><small>polki.c</small>Dwie półki • losowanie i zamiana<span>Dwa różne indeksy bez ponownego losowania. Wymiana wartości pod dwiema blokadami.</span></summary><section>lab.h. Wariant z 10 próbami. Kod sygnałów znajdziesz w sekcji STOP.<p><code>./polki 8 4  →  liczby 1–8, każda dokładnie raz</code></p></section><div class="bar"><code>polki.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz polki.c</button></div><pre>#include <i>"lab.h"</i>
+
+<s>// Bitronka, wariant treningowy. N półek i M pracowników.</s>
+<s>// Mutex przypisany jest do miejsca, wymieniamy tylko wartości.</s>
+<b>typedef</b> <b>struct</b> { <b>int</b> item; pthread_mutex_t mu; } Shelf;
+<b>typedef</b> <b>struct</b> { Shelf *shelves; <b>int</b> n; <b>unsigned</b> seed; } Worker;
+
+<b>void</b> *<u>sort_pair</u>(<b>void</b> *arg)
+{
+    Worker *w = arg;
+    <b>for</b> (<b>int</b> k = 0; k &lt; 10; ++k) {
+        <b>int</b> a = <u>draw</u>(&amp;w-&gt;seed, 0, w-&gt;n - 1);
+        <b>int</b> b = <u>draw</u>(&amp;w-&gt;seed, 0, w-&gt;n - 2);
+        <b>if</b> (b &gt;= a) ++b;  <s>// omiń a, bez ponawiania losowania</s>
+        <b>if</b> (a &gt; b) { <b>int</b> tmp = a; a = b; b = tmp; }
+        <u>msleep</u>(100);
+        Shelf *left = &amp;w-&gt;shelves[a], *right = &amp;w-&gt;shelves[b];
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;left-&gt;mu));
+        <u>CHECK</u>(<u>pthread_mutex_lock</u>(&amp;right-&gt;mu));
+        <b>if</b> (left-&gt;item &gt; right-&gt;item) {
+            <s>// Tu sen symuluje trwanie zamiany obu zajętych produktów.</s>
+            <u>msleep</u>(50);
+            <b>int</b> tmp = left-&gt;item;
+            left-&gt;item = right-&gt;item;
+            right-&gt;item = tmp;
+        }
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;right-&gt;mu));
+        <u>CHECK</u>(<u>pthread_mutex_unlock</u>(&amp;left-&gt;mu));
+    }
+    <b>return</b> <b>NULL</b>;
+}</pre></details><details data-g="Bitronka" data-f="polki.c"><summary><small>polki.c</small>Półki • tasowanie i start<span>Parametry N od 8 do 256 i M od 1 do 16. Test zachowania produktów.</span></summary><section>sort_pair i lab.h. Dziesięć prób na osobę nie gwarantuje pełnego sortowania.<p><code>./polki 8 4  →  liczby 1–8, każda dokładnie raz</code></p></section><div class="bar"><code>polki.c</code><button data-a="copy">Kopiuj fragment</button><button data-a="full">Kopiuj plik</button><button data-a="save">Pobierz polki.c</button></div><pre><b>int</b> <u>main</u>(<b>int</b> argc, <b>char</b> **argv)
+{
+    <b>if</b> (argc != 3) <u>usage</u>(argv[0]);
+    <b>int</b> n = <u>number</u>(argv[1], 8, 256, argv[0]);
+    <b>int</b> m = <u>number</u>(argv[2], 1, 16, argv[0]);
+    Shelf s[256];
+    Worker w[16];
+    pthread_t tid[16];
+    <b>unsigned</b> seed = (<b>unsigned</b>)<u>time</u>(<b>NULL</b>);
+    <b>for</b> (<b>int</b> i = 0; i &lt; n; ++i) {
+        s[i].item = i + 1;
+        <u>CHECK</u>(<u>pthread_mutex_init</u>(&amp;s[i].mu, <b>NULL</b>));
+    }
+    <s>// Fisher–Yates przed startem pracowników, bez potrzeby blokowania.</s>
+    <b>for</b> (<b>int</b> i = n - 1; i &gt; 0; --i) {
+        <b>int</b> j = <u>draw</u>(&amp;seed, 0, i);
+        <b>int</b> tmp = s[i].item;
+        s[i].item = s[j].item;
+        s[j].item = tmp;
+    }
+    <b>for</b> (<b>int</b> i = 0; i &lt; m; ++i) {
+        w[i] = (Worker){s, n, seed + (<b>unsigned</b>)i};
+        <u>CHECK</u>(<u>pthread_create</u>(&amp;tid[i], <b>NULL</b>, sort_pair, &amp;w[i]));
+    }
+    <b>for</b> (<b>int</b> i = 0; i &lt; m; ++i) <u>CHECK</u>(<u>pthread_join</u>(tid[i], <b>NULL</b>));
+    <b>for</b> (<b>int</b> i = 0; i &lt; n; ++i) {
+        <u>printf</u>(<i>"%d "</i>, s[i].item);
+        <u>CHECK</u>(<u>pthread_mutex_destroy</u>(&amp;s[i].mu));
+    }
+    <u>putchar</u>('\n');
+    <b>return</b> 0;
+}</pre></details></div></article></main><div role="status" id="notice"></div><script>
+const files={"lab.h":"#ifndef LAB_H\n#define LAB_H\n#define _POSIX_C_SOURCE 200809L\n#include \u003cerrno.h>\n#include \u003cpthread.h>\n#include \u003csignal.h>\n#include \u003cstdbool.h>\n#include \u003cstdio.h>\n#include \u003cstdlib.h>\n#include \u003cstring.h>\n#include \u003ctime.h>\n#include \u003cunistd.h>\n\n// ERR dla funkcji ustawiających errno, np. calloc lub sigaddset.\n// Wywołuj od razu po wykryciu błędu, żeby nie nadpisać errno.\n#define ERR(what) do { perror(what); exit(EXIT_FAILURE); } while (0)\n\n// pthread_* i sigwait zwracają numer błędu bezpośrednio.\n// Obliczamy wyrażenie tylko raz. CHECK jest krótkim aliasem.\n#define HANDLE_ERR(call) do { \\\n    int lab_rc_ = (call); \\\n    if (lab_rc_ != 0) { \\\n        fprintf(stderr, \"%s:%d %s: %s\\n\", __FILE__, __LINE__, \\\n                #call, strerror(lab_rc_)); \\\n        exit(EXIT_FAILURE); \\\n    } \\\n} while (0)\n#define CHECK(call) HANDLE_ERR(call)\n\n// @ Walidacja argumentów | Zastępuje atoi. Odrzuca pusty argument, 3abc, przepełnienie i wartości poza zakresem. | W main najpierw sprawdź argc. Użycie w tour.c.\nstatic inline void usage(const char *prog)\n{\n    fprintf(stderr, \"Usage: %s N M\\n\", prog);\n    exit(EXIT_FAILURE);\n}\n\nstatic inline int number(const char *s, int lo, int hi, const char *prog)\n{\n    char *end;\n    errno = 0;\n    long x = strtol(s, &end, 10);\n    // end == s oznacza brak cyfr. *end != 0 oznacza śmieci na końcu.\n    if (errno == ERANGE || end == s || *end != '\\0' || x \u003c lo || x > hi)\n        usage(prog);\n    return (int)x;\n}\n\n// @ Losowanie i sen w ms | draw zwraca liczbę z [lo, hi]. msleep wznawia sen po EINTR. | Dla małych zakresów z labu, lo ≤ hi. Przekaż adres prywatnego seed. Jeśli starter ma msleep, zachowaj tylko jedną definicję.\nstatic inline int draw(unsigned *seed, int lo, int hi)\n{\n    // +1 uwzględnia górny koniec. Modulo daje niewielkie obciążenie rozkładu.\n    return lo + rand_r(seed) % (hi - lo + 1);\n}\n\nstatic inline void msleep(unsigned ms)\n{\n    struct timespec t = {\n        .tv_sec = ms / 1000,\n        .tv_nsec = (long)(ms % 1000) * 1000000L\n    };\n    // Po przerwaniu drugi argument dostaje czas pozostały do końca.\n    while (nanosleep(&t, &t) == -1)\n        if (errno != EINTR) ERR(\"nanosleep\");\n}\n\n// @ Maska dwóch sygnałów | Zbuduj zbiór i zablokuj oba sygnały w main przed pierwszym pthread_create. | Każdy nowy wątek dziedziczy maskę. Sam sigaddset jedynie zmienia zbiór.\nstatic inline void block_pair(sigset_t *mask, int first, int second)\n{\n    if (sigemptyset(mask) == -1) ERR(\"sigemptyset\");\n    if (sigaddset(mask, first) == -1) ERR(\"sigaddset\");\n    if (sigaddset(mask, second) == -1) ERR(\"sigaddset\");\n    CHECK(pthread_sigmask(SIG_BLOCK, mask, NULL));\n}\n#endif","kasy.c":"#include \"lab.h\"\n\ntypedef struct {\n    int id, price, sold, revenue;\n    unsigned seed;\n} CashRegister;\n\n// Każdy worker zapisuje tylko do swojego rekordu. Nie potrzeba mutexa.\nvoid *cashier(void *arg)\n{\n    CashRegister *reg = arg;\n    for (int k = 0; k \u003c 5; ++k) {\n        int count = draw(&reg->seed, 1, 4);\n        msleep(draw(&reg->seed, 100, 300));\n        reg->sold += count;\n        reg->revenue += count * reg->price;\n        printf(\"Cashier %d: sold %d\\n\", reg->id, count);\n    }\n    return NULL; // kończy wyłącznie bieżący wątek\n}\n\n// @ N wątków • argumenty i wyniki | Dynamiczne tablice, osobne ziarna i suma po joinach. | Wymaga cashier i CashRegister. Dla jednego wątku uruchom ./kasy 1.\nint main(int argc, char **argv)\n{\n    if (argc != 2) { fprintf(stderr, \"Usage: %s N\\n\", argv[0]); return 1; }\n    int N = number(argv[1], 1, 128, argv[0]);\n    pthread_t *tid = calloc(N, sizeof *tid);\n    CashRegister *regs = calloc(N, sizeof *regs);\n    if (!tid || !regs) ERR(\"calloc\");\n    unsigned base = (unsigned)time(NULL);\n    for (int i = 0; i \u003c N; ++i) {\n        regs[i].id = i;\n        regs[i].price = 10;\n        regs[i].seed = base + (unsigned)i;\n        // Nie &regs i nie &i. Każdy dostaje własny trwały element.\n        CHECK(pthread_create(&tid[i], NULL, cashier, &regs[i]));\n    }\n    int sum = 0;\n    for (int i = 0; i \u003c N; ++i) {\n        CHECK(pthread_join(tid[i], NULL)); // ten wynik jest już gotowy\n        sum += regs[i].revenue;\n    }\n    printf(\"Total: %d\\n\", sum);\n    free(regs);\n    free(tid);\n    return 0;\n}","bank.c":"#include \"lab.h\"\n\ntypedef struct { int money; pthread_mutex_t mutex; } Account;\ntypedef struct { Account *accounts; int N; } Bank;\ntypedef struct { Bank *bank; unsigned seed; int paid; } CashierArgs;\n\n// Wspólny skarbiec to wariant z jednym kontem, zawsze o indeksie 0.\nvoid deposit(Account *a, int value)\n{\n    CHECK(pthread_mutex_lock(&a->mutex));\n    a->money += value; // odczyt i zapis w tej samej sekcji\n    CHECK(pthread_mutex_unlock(&a->mutex));\n}\n\n// @ Kasjerzy • losowe skarbce | 100 wpłat po 1–50 do losowych kont. | CashierArgs, Bank, deposit. Dla jednego licznika wywołuj deposit(a, 1).\nvoid *cashier(void *arg)\n{\n    CashierArgs *a = arg;\n    for (int k = 0; k \u003c 100; ++k) {\n        int i = draw(&a->seed, 0, a->bank->N - 1);\n        int value = draw(&a->seed, 1, 50);\n        msleep(draw(&a->seed, 10, 30)); // blokada nie jest tu potrzebna\n        deposit(&a->bank->accounts[i], value);\n        a->paid += value; // tylko ten wątek zapisuje swój wynik\n    }\n    return NULL;\n}\n\n// @ Konwojent • odczyt i reset | Odbiera saldo każdego konta dokładnie raz. | Bank. Zebrana kwota może być mniejsza niż suma wszystkich wpłat.\ntypedef struct { Bank *bank; int collected; } Route;\n\nvoid *collector(void *arg)\n{\n    Route *r = arg;\n    for (int i = 0; i \u003c r->bank->N; ++i) {\n        msleep(200);\n        Account *a = &r->bank->accounts[i];\n        CHECK(pthread_mutex_lock(&a->mutex));\n        int value = a->money;\n        a->money = 0; // nikt nie wpłaci między odczytem i zerowaniem\n        CHECK(pthread_mutex_unlock(&a->mutex));\n        r->collected += value;\n        printf(\"Collected %d from %d\\n\", value, i);\n    }\n    return NULL;\n}\n\n// @ Dwa mutexy • przelew i Bitronka | Blokuj mniejszy indeks jako pierwszy. Kierunek przelewu pozostaje niezależny od kolejności blokowania. | Bank. Dla zamiany zmień tylko operację wewnątrz sekcji. Nie blokuj dwa razy tego samego mutexa.\nbool transfer(Bank *b, int from, int to, int amount)\n{\n    if (from \u003c 0 || from >= b->N || to \u003c 0 || to >= b->N ||\n        from == to || amount \u003c= 0) return false;\n    int lo = from \u003c to ? from : to;\n    int hi = from \u003c to ? to : from;\n    Account *a = b->accounts;\n    CHECK(pthread_mutex_lock(&a[lo].mutex));\n    CHECK(pthread_mutex_lock(&a[hi].mutex));\n    bool ok = a[from].money >= amount;\n    if (ok) {\n        a[from].money -= amount;\n        a[to].money += amount;\n    }\n    CHECK(pthread_mutex_unlock(&a[hi].mutex));\n    CHECK(pthread_mutex_unlock(&a[lo].mutex));\n    return ok;\n}\n\n// @ Wszystkie mutexy • suma kont | Spójny odczyt mimo równoległych przelewów. | Bank. Każda operacja wielokontowa zajmuje blokady rosnąco.\nint print_total(Bank *b)\n{\n    for (int i = 0; i \u003c b->N; ++i)\n        CHECK(pthread_mutex_lock(&b->accounts[i].mutex));\n    int sum = 0;\n    for (int i = 0; i \u003c b->N; ++i) sum += b->accounts[i].money;\n    for (int i = b->N - 1; i >= 0; --i)\n        CHECK(pthread_mutex_unlock(&b->accounts[i].mutex));\n    printf(\"Remaining: %d\\n\", sum);\n    return sum;\n}\n\n// @ Test banku • init i destroy | Dwie kasy, trzy konta i konwojent. Sprawdza bilans po joinach. | Pełny bank.c. Oczekuj OK niezależnie od kolejności wykonania.\nint main(void)\n{\n    Account accounts[3] = {0};\n    Bank b = {accounts, 3};\n    for (int i = 0; i \u003c b.N; ++i)\n        CHECK(pthread_mutex_init(&accounts[i].mutex, NULL));\n    pthread_t t[2], car;\n    CashierArgs args[2] = {{&b, 11, 0}, {&b, 12, 0}};\n    Route route = {&b, 0};\n    for (int i = 0; i \u003c 2; ++i)\n        CHECK(pthread_create(&t[i], NULL, cashier, &args[i]));\n    CHECK(pthread_create(&car, NULL, collector, &route));\n    msleep(100);\n    transfer(&b, 2, 0, 1); // może się nie udać przy pustym koncie\n    for (int i = 0; i \u003c 2; ++i) CHECK(pthread_join(t[i], NULL));\n    CHECK(pthread_join(car, NULL));\n    bool ok = print_total(&b) + route.collected == args[0].paid + args[1].paid;\n    printf(\"Collected: %d, %s\\n\", route.collected, ok ? \"OK\" : \"ERROR\");\n    for (int i = 0; i \u003c b.N; ++i)\n        CHECK(pthread_mutex_destroy(&accounts[i].mutex));\n    return !ok;\n}","matrix.c":"#include \"lab.h\"\n\n// Wersja dynamiczna. Każda komórka ma osobny mutex.\n// Jedna płaska alokacja, bez osobnego malloc dla każdego wiersza.\ntypedef struct { int value; pthread_mutex_t mu; } Cell;\ntypedef struct { int rows, cols; Cell *cells; } Matrix;\n\nCell *at(Matrix *m, int i, int j)\n{\n    // Dla 3 × 4 komórka [1][2] leży pod indeksem 1*4+2 = 6.\n    return &m->cells[i * m->cols + j];\n}\n\nvoid init_matrix(Matrix *m, int n, int k)\n{\n    if (n \u003c 1 || n > 256 || k \u003c 1 || k > 256) exit(EXIT_FAILURE);\n    m->rows = n;\n    m->cols = k;\n    m->cells = calloc(n * k, sizeof *m->cells);\n    if (!m->cells) ERR(\"calloc\");\n    for (int i = 0; i \u003c n; ++i)\n        for (int j = 0; j \u003c k; ++j)\n            CHECK(pthread_mutex_init(&at(m,i,j)->mu, NULL));\n}\n\n// @ Macierz • komórka lub wiersz | Zwiększ jedną wartość albo zsumuj spójnie cały wiersz. | Matrix, at. Zakładamy poprawne indeksy. Przy wielu wierszach zajmuj blokady rosnąco po i, potem j.\nvoid vote(Matrix *m, int i, int j)\n{\n    Cell *c = at(m, i, j);\n    CHECK(pthread_mutex_lock(&c->mu));\n    ++c->value;\n    CHECK(pthread_mutex_unlock(&c->mu));\n}\n\nint row_sum(Matrix *m, int i)\n{\n    for (int j = 0; j \u003c m->cols; ++j)\n        CHECK(pthread_mutex_lock(&at(m,i,j)->mu));\n    int sum = 0;\n    for (int j = 0; j \u003c m->cols; ++j) sum += at(m,i,j)->value;\n    for (int j = m->cols - 1; j >= 0; --j)\n        CHECK(pthread_mutex_unlock(&at(m,i,j)->mu));\n    return sum;\n}\n\n// @ Macierz • test i sprzątanie | Przykład 3 × 4, wynik 1. | W programie wielowątkowym destroy dopiero po joinach.\nvoid destroy_matrix(Matrix *m)\n{\n    for (int i = 0; i \u003c m->rows; ++i)\n        for (int j = 0; j \u003c m->cols; ++j)\n            CHECK(pthread_mutex_destroy(&at(m,i,j)->mu));\n    free(m->cells);\n}\n\nint main(void)\n{\n    Matrix m;\n    init_matrix(&m, 3, 4);\n    vote(&m, 1, 2);\n    printf(\"%d\\n\", row_sum(&m, 1));\n    destroy_matrix(&m);\n    return 0;\n}","signals.c":"#include \"lab.h\"\n\n// Uruchom ./signals dla Ctrl+C i Ctrl+\\ . Argument 3 kończy po trzech SIGINT.\nvoid *counter(void *arg)\n{\n    const sigset_t *mask = arg; // już wskaźnik, więc bez & w sigwait\n    int count = 0;\n    for (;;) {\n        int sig;\n        CHECK(sigwait(mask, &sig));\n        if (sig == SIGQUIT) break;\n        if (sig == SIGINT) printf(\"Counter: %d\\n\", ++count);\n    }\n    printf(\"Final: %d\\n\", count);\n    return NULL;\n}\n\n// @ Ctrl+C × 3 albo licznik w wątku | Pierwsza ścieżka używa sigwait w main. Druga kończy po SIGQUIT. | counter i lab.h. Wysyłaj kolejne sygnały po wydruku, bo identyczne oczekujące sygnały standardowe mogą się zlać.\nint main(int argc, char **argv)\n{\n    sigset_t mask;\n    if (argc == 2 && strcmp(argv[1], \"3\") == 0) {\n        if (sigemptyset(&mask) == -1) ERR(\"sigemptyset\");\n        if (sigaddset(&mask, SIGINT) == -1) ERR(\"sigaddset\");\n        CHECK(pthread_sigmask(SIG_BLOCK, &mask, NULL));\n        puts(\"Ctrl+C x3\");\n        for (int i = 1; i \u003c= 3; ++i) {\n            int sig;\n            CHECK(sigwait(&mask, &sig));\n            printf(\"SIGINT %d/3\\n\", i);\n        }\n    } else {\n        block_pair(&mask, SIGINT, SIGQUIT);\n        puts(\"SIGINT +1, SIGQUIT stop\");\n        pthread_t tid;\n        CHECK(pthread_create(&tid, NULL, counter, &mask));\n        CHECK(pthread_join(tid, NULL)); // mask żyje do końca wątku\n    }\n    puts(\"Goodbye!\");\n    return 0;\n}","workers.c":"#include \"lab.h\"\ntypedef struct {\n    sigset_t mask;\n    bool stop;\n    pthread_mutex_t mutex;\n} SharedData;\ntypedef struct { int id; SharedData *shared; } WorkerArgs;\n\nvoid set_stop(SharedData *s)\n{\n    CHECK(pthread_mutex_lock(&s->mutex));\n    s->stop = true;\n    CHECK(pthread_mutex_unlock(&s->mutex));\n}\n\nbool should_stop(SharedData *s)\n{\n    CHECK(pthread_mutex_lock(&s->mutex));\n    bool result = s->stop;    // kopię można czytać już poza blokadą\n    CHECK(pthread_mutex_unlock(&s->mutex));\n    return result;\n}\n\n\n// @ Trzech pracowników • pętla STOP | Po każdym śnie sprawdza flagę pod mutexem. | WorkerArgs, should_stop, lab.h. Wątek kończy się przez return NULL.\nvoid *worker(void *arg)\n{\n    WorkerArgs *a = arg;\n    for (;;) {\n        msleep(500);\n        if (should_stop(a->shared)) break;\n        printf(\"Worker %d: Working...\\n\", a->id);\n    }\n    printf(\"Worker %d: Finishing...\\n\", a->id);\n    return NULL;\n}\n\n// @ Pracownicy • sterowanie i main | SIGQUIT wypisuje status. SIGINT budzi odbiorcę, który ustawia STOP i wraca. | workers.c. Dołączenie pracowników przed destroy zapobiega użyciu zwolnionej pamięci.\nvoid *receiver(void *arg)\n{\n    SharedData *s = arg;\n    for (;;) {\n        int sig;\n        CHECK(sigwait(&s->mask, &sig));\n        if (sig == SIGINT) {\n            set_stop(s);\n            return NULL;\n        }\n        puts(\"Workers are still working!\");\n    }\n}\n\nint main(void)\n{\n    SharedData data = {.stop = false};\n    CHECK(pthread_mutex_init(&data.mutex, NULL));\n    block_pair(&data.mask, SIGINT, SIGQUIT);\n    pthread_t tid, ids[3];\n    WorkerArgs workers[3];\n    CHECK(pthread_create(&tid, NULL, receiver, &data));\n    for (int i = 0; i \u003c 3; ++i) {\n        workers[i] = (WorkerArgs){i, &data};\n        CHECK(pthread_create(&ids[i], NULL, worker, &workers[i]));\n    }\n    CHECK(pthread_join(tid, NULL));\n    for (int i = 0; i \u003c 3; ++i) CHECK(pthread_join(ids[i], NULL));\n    CHECK(pthread_mutex_destroy(&data.mutex));\n    puts(\"Goodbye!\");\n    return 0;\n}","tour.c":"#include \"lab.h\"   // Zawsze pierwszy, ustawia _POSIX_C_SOURCE.\n#include \"tracks.h\"\n\ntypedef struct {\n    int *votes;              // M lokalnych liczników, początkowo 0\n    pthread_mutex_t mutex;   // chroni TYLKO votes tej sceny\n    int songCount;           // pisze tylko Sailor Twift, main czyta po join\n} Stage;\n\ntypedef struct {\n    Stage *stages;           // N scen, jedna wspólna tablica\n    int N, M;\n    bool stop;\n    pthread_mutex_t mutex;   // chroni TYLKO stop\n    sigset_t mask;\n} SharedData;\n\ntypedef struct {\n    pthread_t tid;\n    int id;\n    unsigned seed;           // stan generatora prywatny dla tej sceny\n    SharedData *shared;      // ten sam adres dla wszystkich\n} args_t;\n\n// @ STOP • zapis i odczyt | Dwie funkcje do współpracy wątków. Worker sprawdza flagę po każdym opóźnieniu. | Wymaga SharedData i zainicjalizowanego mutex. Nie zwracaj wyniku przed unlock.\nvoid set_stop(SharedData *s)\n{\n    CHECK(pthread_mutex_lock(&s->mutex));\n    s->stop = true;\n    CHECK(pthread_mutex_unlock(&s->mutex));\n}\n\nbool should_stop(SharedData *s)\n{\n    CHECK(pthread_mutex_lock(&s->mutex));\n    bool result = s->stop;    // kopię można czytać już poza blokadą\n    CHECK(pthread_mutex_unlock(&s->mutex));\n    return result;\n}\n\n// @ Scena • głosowanie w pętli | Wątek losuje tytuł, potem oddaje głos co 100–300 ms. | args_t, Stage, tracks.h, should_stop. Dla etapu 1 zamień pętlę na 5 iteracji.\nvoid *scene(void *arg)\n{\n    args_t *a = arg;\n    SharedData *s = a->shared;\n    Stage *stage = &s->stages[a->id]; // stała scena, niezależna od iteracji\n    int j = draw(&a->seed, 0, s->M - 1);\n    int index = (a->id + j) % SONG_COUNT;\n    printf(\"Stage %d: %s\\n\", a->id, songs[index].title);\n\n    for (;;) {\n        msleep(draw(&a->seed, 100, 300));\n        if (should_stop(s)) break;\n        j = draw(&a->seed, 0, s->M - 1); // nowe losowanie przy każdym głosie\n        CHECK(pthread_mutex_lock(&stage->mutex));\n        ++stage->votes[j];              // lokalny indeks, nie index z katalogu\n        CHECK(pthread_mutex_unlock(&stage->mutex));\n    }\n    return NULL;\n}\n\n// @ Maksimum i zerowanie | Zwraca pierwszy indeks największej dodatniej wartości lub −1 dla samych zer. | Stage i M. Funkcja sama blokuje scenę. Wywołaj bez trzymania jej mutexa.\nint take_best(Stage *stage, int M)\n{\n    int best = -1, max = 0;\n    CHECK(pthread_mutex_lock(&stage->mutex));\n    // Całe szukanie oraz reset muszą odbywać się pod jednym lockiem.\n    for (int j = 0; j \u003c M; ++j) {\n        if (stage->votes[j] > max) {  // >= wybrałoby ostatni remis\n            max = stage->votes[j];\n            best = j;\n        }\n    }\n    if (best != -1) stage->votes[best] = 0;\n    CHECK(pthread_mutex_unlock(&stage->mutex)); // także gdy best == -1\n    return best;\n}\n\n// @ Przerwanie występu • tablica napisów | Wypisuje kolejne wersy. false oznacza przerwanie, true cały utwór. | tracks.h, should_stop. Nie trzymaj mutexa sceny w trakcie występu.\nbool sing_song(SharedData *s, int id, int index)\n{\n    const Song *song = &songs[index];\n    // Najpierw NULL, dopiero potem sen. Bez dodatkowych 250 ms na końcu.\n    for (int k = 0; song->lines[k] != NULL; ++k) {\n        msleep(250);\n        if (should_stop(s)) return false;\n        printf(\"Stage %d: %s\\n\", id, song->lines[k]);\n    }\n    return true;\n}\n\n// @ Sailor Twift • cykliczny przejazd | Jeden wątek obsługuje wszystkie sceny kolejno od zera. | take_best, sing_song, should_stop. Dla jednego obiegu użyj i \u003c s->N i ++i.\nvoid *sailor_twift(void *arg)\n{\n    SharedData *s = arg; // main przekazuje bezpośrednio wskaźnik na SharedData\n    for (int i = 0; ; i = (i + 1) % s->N) {\n        msleep(200);\n        if (should_stop(s)) break;\n        Stage *stage = &s->stages[i];\n        int j = take_best(stage, s->M);\n        if (j == -1) continue;  // for nadal wykona aktualizację i\n        int index = (i + j) % SONG_COUNT;\n        printf(\"Stage %d: Now playing %s\\n\", i, songs[index].title);\n        if (!sing_song(s, i, index)) break; // nie doliczaj przerwanego\n        ++stage->songCount;\n    }\n    return NULL;\n}\n\n// @ Raport • spójna macierz głosów | Zajmuje N blokad, kopiuje N × M liczb, zwalnia blokady i dopiero drukuje. | Limity z main to 16 × 8. Większe dane wymagają większego bufora. Nie kopiuj mutexów.\nvoid print_votes(SharedData *s)\n{\n    int copy[16][8];\n    for (int i = 0; i \u003c s->N; ++i)\n        CHECK(pthread_mutex_lock(&s->stages[i].mutex));\n    for (int i = 0; i \u003c s->N; ++i)\n        memcpy(copy[i], s->stages[i].votes, s->M * sizeof(int));\n    for (int i = s->N - 1; i >= 0; --i)\n        CHECK(pthread_mutex_unlock(&s->stages[i].mutex));\n\n    // flockfile chroni ciąg printf przed przeplataniem, nie chroni głosów.\n    flockfile(stdout);\n    for (int i = 0; i \u003c s->N; ++i) {\n        printf(\"Stage %d:\", i);\n        for (int j = 0; j \u003c s->M; ++j) printf(\" %d\", copy[i][j]);\n        putchar('\\n');\n    }\n    funlockfile(stdout);\n}\n\n// @ Wątek sygnałowy • SIGINT i SIGUSR1 | Ctrl+C zatrzymuje wszystkich, USR1 drukuje raport. | W main wywołaj block_pair przed utworzeniem wątków. Nigdy nie czekaj w sigwait z zajętym mutexem.\nvoid *signal_thread(void *arg)\n{\n    SharedData *s = arg;\n    for (;;) {\n        int sig;\n        CHECK(sigwait(&s->mask, &sig)); // kod błędu do CHECK, sygnał do sig\n        if (sig == SIGINT) {\n            set_stop(s);\n            break;                     // inaczej main utknie na join\n        }\n        if (sig == SIGUSR1) print_votes(s);\n    }\n    return NULL;\n}\n\n// @ Main • alokacja, create, join, destroy | Kompletny cykl życia programu. N wątków scen, Sailor Twift i odbiorca sygnałów. | Wszystkie fragmenty tour.c oraz oba nagłówki. W tej wersji shared jest obiektem na stosie.\nint main(int argc, char **argv)\n{\n    if (argc != 3) usage(argv[0]);\n    int N = number(argv[1], 2, 16, argv[0]);\n    int M = number(argv[2], 1, 8, argv[0]);\n    SharedData shared = {.N = N, .M = M, .stop = false};\n    block_pair(&shared.mask, SIGINT, SIGUSR1);\n    CHECK(pthread_mutex_init(&shared.mutex, NULL));\n\n    args_t *args = calloc(N, sizeof *args);\n    shared.stages = calloc(N, sizeof *shared.stages);\n    if (!args || !shared.stages) ERR(\"calloc\");\n    for (int i = 0; i \u003c N; ++i) {\n        Stage *stage = &shared.stages[i];\n        stage->votes = calloc(M, sizeof *stage->votes);\n        if (!stage->votes) ERR(\"calloc\");\n        CHECK(pthread_mutex_init(&stage->mutex, NULL));\n    }\n\n    printf(\"PID %ld\\n\", (long)getpid());\n    fflush(stdout);\n    unsigned base = (unsigned)time(NULL);\n    for (int i = 0; i \u003c N; ++i) {\n        args[i].id = i;\n        args[i].seed = base + (unsigned)i;\n        args[i].shared = &shared; // jeden wspólny obiekt\n        CHECK(pthread_create(&args[i].tid, NULL, scene, &args[i]));\n    }\n    pthread_t artist, receiver;\n    CHECK(pthread_create(&artist, NULL, sailor_twift, &shared));\n    CHECK(pthread_create(&receiver, NULL, signal_thread, &shared));\n\n    CHECK(pthread_join(receiver, NULL)); // wraca po SIGINT\n    for (int i = 0; i \u003c N; ++i) CHECK(pthread_join(args[i].tid, NULL));\n    CHECK(pthread_join(artist, NULL));\n    // Dopiero teraz serialny odczyt i zwalnianie bez blokad.\n    int total = 0;\n    for (int i = 0; i \u003c N; ++i) {\n        Stage *stage = &shared.stages[i];\n        int left = 0;\n        for (int j = 0; j \u003c M; ++j) left += stage->votes[j];\n        printf(\"Stage %d: %d votes, %d songs completed\\n\", i, left, stage->songCount);\n        total += stage->songCount;\n        CHECK(pthread_mutex_destroy(&stage->mutex));\n        free(stage->votes);\n    }\n    printf(\"Total songs: %d\\n\", total);\n    CHECK(pthread_mutex_destroy(&shared.mutex));\n    free(shared.stages);\n    free(args);\n    return 0;\n}","tracks.h":"#ifndef TRACKS_H\n#define TRACKS_H\n// Dane testowe. Ostatni element każdego tekstu musi być NULL.\n// Odpowiednik songs.h bez drugiej definicji msleep.\n#include \u003cstddef.h>\ntypedef struct { const char *title; const char *lines[5]; } Song;\nenum { SONG_COUNT = 8 };\nstatic const Song songs[SONG_COUNT] = {\n    {\"Night Bus\", {\"Last bus at nine\", \"I walked the line\", NULL}},\n    {\"Red Light\", {\"Traffic slows\", \"The river glows\", NULL}},\n    {\"Paper Moon\", {\"Paper moon\", \"Cardboard sky\", \"Hold the ladder\", NULL}},\n    {\"North\", {\"One small compass\", \"Two lost friends\", NULL}},\n    {\"Rain\", {\"Rain on the roof\", \"Rain on the keys\", NULL}},\n    {\"Echo\", {\"Call my name\", \"Once\", \"Twice\", \"Again\", NULL}},\n    {\"Daybreak\", {\"Lights go out\", \"Day rolls in\", NULL}},\n    {\"Tickets\", {\"Row thirteen\", \"Seat sixteen\", NULL}}\n};\n#endif","polki.c":"#include \"lab.h\"\n\n// Bitronka, wariant treningowy. N półek i M pracowników.\n// Mutex przypisany jest do miejsca, wymieniamy tylko wartości.\ntypedef struct { int item; pthread_mutex_t mu; } Shelf;\ntypedef struct { Shelf *shelves; int n; unsigned seed; } Worker;\n\nvoid *sort_pair(void *arg)\n{\n    Worker *w = arg;\n    for (int k = 0; k \u003c 10; ++k) {\n        int a = draw(&w->seed, 0, w->n - 1);\n        int b = draw(&w->seed, 0, w->n - 2);\n        if (b >= a) ++b;  // omiń a, bez ponawiania losowania\n        if (a > b) { int tmp = a; a = b; b = tmp; }\n        msleep(100);\n        Shelf *left = &w->shelves[a], *right = &w->shelves[b];\n        CHECK(pthread_mutex_lock(&left->mu));\n        CHECK(pthread_mutex_lock(&right->mu));\n        if (left->item > right->item) {\n            // Tu sen symuluje trwanie zamiany obu zajętych produktów.\n            msleep(50);\n            int tmp = left->item;\n            left->item = right->item;\n            right->item = tmp;\n        }\n        CHECK(pthread_mutex_unlock(&right->mu));\n        CHECK(pthread_mutex_unlock(&left->mu));\n    }\n    return NULL;\n}\n\n// @ Półki • tasowanie i start | Parametry N od 8 do 256 i M od 1 do 16. Test zachowania produktów. | sort_pair i lab.h. Dziesięć prób na osobę nie gwarantuje pełnego sortowania.\nint main(int argc, char **argv)\n{\n    if (argc != 3) usage(argv[0]);\n    int n = number(argv[1], 8, 256, argv[0]);\n    int m = number(argv[2], 1, 16, argv[0]);\n    Shelf s[256];\n    Worker w[16];\n    pthread_t tid[16];\n    unsigned seed = (unsigned)time(NULL);\n    for (int i = 0; i \u003c n; ++i) {\n        s[i].item = i + 1;\n        CHECK(pthread_mutex_init(&s[i].mu, NULL));\n    }\n    // Fisher–Yates przed startem pracowników, bez potrzeby blokowania.\n    for (int i = n - 1; i > 0; --i) {\n        int j = draw(&seed, 0, i);\n        int tmp = s[i].item;\n        s[i].item = s[j].item;\n        s[j].item = tmp;\n    }\n    for (int i = 0; i \u003c m; ++i) {\n        w[i] = (Worker){s, n, seed + (unsigned)i};\n        CHECK(pthread_create(&tid[i], NULL, sort_pair, &w[i]));\n    }\n    for (int i = 0; i \u003c m; ++i) CHECK(pthread_join(tid[i], NULL));\n    for (int i = 0; i \u003c n; ++i) {\n        printf(\"%d \", s[i].item);\n        CHECK(pthread_mutex_destroy(&s[i].mu));\n    }\n    putchar('\\n');\n    return 0;\n}"};
+const $=id=>document.getElementById(id), q=$('q'), rows=[...$('list').children];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+let group='Wszystko',timer;
+const labels=['Wszystko',...new Set(rows.map(r=>r.dataset.g))];
+function btn(id,t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;$(id).append(b)}
+function show(){
+ let words=norm(q.value.trim()).split(/\s+/),n=0;
+ rows.forEach(r=>{
+ r.hidden=!(group==='Wszystko'||r.dataset.g===group)||!words.every(w=>norm(r.textContent).includes(w));
+ if(!r.hidden)n++;
+ });
+ $('num').textContent=n?n+' / '+rows.length+' fragmentów':'Brak wyników. Spróbuj np. sigwait lub mutex.';
+ $('help').hidden=!!q.value||group!=='Wszystko';
+ [...$('nav').querySelectorAll('button')].forEach(b=>b.classList.toggle('active',b.textContent===group));
+ if(n===1)rows.find(r=>!r.hidden).open=true;
+}
+function reset(g='Wszystko',word=''){if(!gp.hidden)toggleGuide(false);group=g;q.value=word;rows.forEach(r=>r.open=false);show();window.scrollTo(0,0)}
+labels.forEach(g=>btn('nav',g,()=>reset(g)));
+for(const [title,word] of [['Tworzenie N wątków','N wątków • argumenty'],['Dwa mutexy','dwa mutexy'],['Macierz 2D','tablica 2d'],['Sygnały','sigwait'],['STOP','should_stop'],['Raport','spójna macierz'],['Cała trasa','tour.c']])btn('shortcuts',title,()=>reset('Wszystko',word));
+q.oninput=()=>{if(!gp.hidden) toggleGuide(false);group='Wszystko';show();window.scrollTo(0,0)};
+document.onkeydown=e=>{if(e.target.id==='notes')return;if(e.key==='Escape'){reset();q.blur()}if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}};
+$('all').onclick=()=>rows.forEach(r=>r.open=!r.hidden);
+$('fold').onclick=()=>document.querySelectorAll('details').forEach(r=>r.open=false);
+$('wrap').onclick=()=>document.body.classList.toggle('wrap');
+$('list').onclick=async e=>{
+ let a=e.target.dataset.a;if(!a)return;
+ let r=e.target.closest('details'),f=r.dataset.f,src=a==='copy'?r.querySelector('pre').textContent:files[f];
+ if(a==='save'){let link=document.createElement('a');link.download=f;link.href=URL.createObjectURL(new Blob([src+'\n'],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return}
+ let ok=true;try{await navigator.clipboard.writeText(src)}catch{
+ let box=document.createElement('textarea');box.value=src;box.style='position:fixed;top:0;left:0';document.body.append(box);box.select();try{ok=document.execCommand('copy')}catch{ok=false}box.remove();
+ if(!ok)prompt('Skopiuj przez Ctrl+C',src);
+ }
+ clearTimeout(timer);$('notice').textContent=ok?(a==='copy'?'Skopiowano fragment':'Skopiowano '+f):'Użyj Ctrl+C';timer=setTimeout(()=>$('notice').textContent='',1700)
+};
+const gp=$('guideBody'), tabs=[...gp.querySelectorAll('[data-tab]')],steps=[...gp.querySelectorAll('.step')],ticks=[...gp.querySelectorAll('input')],memo=$('notes'),storageKey='sop.l3.plan.v2';
+let page=0;
+function savePlan(){
+ const n=ticks.filter(x=>x.checked).length;
+ $('done').value=n;$('score').textContent=n+' / '+ticks.length;
+ tabs.forEach((b,i)=>{const a=steps[i].querySelectorAll('input');b.textContent=b.textContent.replace(' ✓','')+([...a].every(x=>x.checked)?' ✓':'')});
+ try{localStorage.setItem(storageKey,JSON.stringify([page,ticks.map(x=>x.checked),memo.value]))}catch{$('localmsg').textContent='Zapis lokalny niedostępny. Notatki zostaną do zamknięcia strony.'}
+}
+function selectTab(i){
+ page=i;tabs.forEach((b,j)=>{b.classList.toggle('active',i===j);steps[j].hidden=j!==i});
+ $('forward').textContent=i===tabs.length-1?'Zwiń plan ↑':'Dalej → '+tabs[i+1].textContent;
+ savePlan()
+}
+function toggleGuide(open){
+ gp.hidden=!open;$('togglePlan').textContent=open?'Zwiń plan ↑':'Rozpisz zadanie ↓';$('togglePlan').setAttribute('aria-expanded',String(open));window.scrollTo(0,0)
+}
+$('togglePlan').onclick=()=>toggleGuide(gp.hidden);
+$('forward').onclick=()=>{if(page<steps.length-1)selectTab(page+1);else toggleGuide(false);window.scrollTo(0,0)};
+tabs.forEach((b,i)=>b.onclick=()=>selectTab(i));gp.oninput=savePlan;
+$('clearPlan').onclick=()=>{if(confirm('Usunąć zaznaczenia i własne notatki?')){ticks.forEach(x=>x.checked=false);memo.value='';selectTab(0)}};
+gp.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{
+ const r=rows[Number(b.dataset.row)];reset('Wszystko',r.querySelector('summary').childNodes[1].textContent);
+ toggleGuide(false);$('togglePlan').textContent='← Wróć do planu';r.open=true
+});
+try{const a=JSON.parse(localStorage.getItem(storageKey));if(a){page=a[0];ticks.forEach((x,i)=>x.checked=!!a[1][i]);memo.value=a[2]}}catch{}
+selectTab(page);
+show();</script></html>

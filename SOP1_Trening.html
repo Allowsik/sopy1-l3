@@ -1,0 +1,71 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOP1 • Trening L3</title>
+<style>body{max-width:760px;margin:40px auto;padding:0 20px;font:17px/1.53 system-ui;color:#172e3c}h1,h2{line-height:1.15}h2{border-top:1px solid #96afb6;padding-top:22px;margin-top:35px}summary,a,b{color:#006656}summary{cursor:pointer;font-weight:600}pre,details{padding:12px;background:#eff6f5;overflow:auto;font-size:15px}pre{background:#152e3b;color:white}details{margin:10px 0}label{display:block;margin:12px 0}small{letter-spacing:1px} @media print{details{break-inside:avoid}pre{color:black;white-space:pre-wrap}}</style>
+<small>MiNI PW · SOP1 / L3 · 125 MIN + PRÓBA</small>
+<h1>Od dwóch kas do całej trasy</h1>
+<p>Ćwicz w osobnym pliku kasy.c. Najpierw wykonaj A. Jeśli stoisz 4 minuty, otwórz wskazówkę. Potem zamknij ją i napisz B w tour.c bez kopiowania. Zapisz działającą wersję po każdym etapie. Jeśli chcesz mieć świeży arkusz na czas, dziś zrób tylko A, jutro wszystkie B od zera.</p>
+<pre>gcc -std=gnu11 -Wall -Wextra -g -pthread kasy.c -o kasy
+gcc -std=gnu11 -Wall -Wextra -g -pthread tour.c -o sop-tour</pre>
+<p>Użyj nagłówków i makra CHECK z tour.c. Do ćwiczeń możesz ustalić rozmiary na sztywno. CHECK przyjmuje kod błędu pthread lub sigwait. Dla funkcji zwracających −1 sprawdzaj errno osobno.</p>
+<h2>01 &nbsp; Kto dostaje jaki argument? · 20 min</h2>
+<b>A</b> Dwie kasy mają ceny 7 i 11. Każda w osobnym wątku sprzedaje trzy bilety. Zapisz utarg w strukturze swojej kasy. W main po obu joinach wypisz sumę. Zacznij od samej funkcji.
+<pre>typedef struct { int id, price, total; } Cash;
+void *sell(void *arg) {
+    // odzyskaj adres kasy, policz utarg i wróć
+}</pre>
+<details><summary>Wskazówka • co kryje się pod arg?</summary>Podajesz adres istniejącego obiektu Cash. Zapisz Cash *c = arg; i korzystaj z c-&gt;price. Kasa żyje w tablicy main do końca obu joinów. Dlaczego &amp;i z pętli nie ma tej własności dla numeru kasy?</details>
+<details><summary>Kontrola po próbie</summary><pre>Cash a[2] = {{0,7,0}, {1,11,0}};
+pthread_t t[2];
+for (int i=0; i&lt;2; ++i)
+    CHECK(pthread_create(&amp;t[i], NULL, sell, &amp;a[i]));
+for (int i=0; i&lt;2; ++i)
+    CHECK(pthread_join(t[i], NULL));</pre>W sell wykonaj c-&gt;total = 3 * c-&gt;price; i return NULL; Wynik 21 + 33 = 54. Każdy zapisuje do innej komórki. Join w pierwszej pętli da tę samą sumę, ale wymusi pracę po kolei.</details>
+<label><input type=checkbox> <b>B</b> Etap 1 arkusza. Dla 3 1 dostajesz trzy razy 5, dla 2 8 suma wynosi 10. Odrzuć 1 4, 2 9 i 3x 2. Użyj strtol z endptr.</label>
+<details><summary>Jeżeli utkniesz na losowaniu</summary>Dodaj unsigned seed do argumentów każdej sceny. W main ustaw różne ziarna, np. 123u + i. Dla zakresu 3–7 użyj 3 + rand_r(&amp;a-&gt;seed) % 5. Ile wartości jest od 100 do 300 włącznie?</details>
+<h2>02 &nbsp; Który licznik wyzerować? · 20 min</h2>
+<b>A</b> Bez wątków napisz int take(int *row, int n). Oddaj indeks największej dodatniej wartości i wyzeruj wyłącznie tę komórkę. Przy remisie wygra niższy indeks. Zwróć −1 dla samych zer.
+<details><summary>Wskazówka</summary>Trzymaj best = −1 i max = 0. Zmieniaj je tylko przy wartości ściśle większej. Wyzeruj komórkę dopiero po pętli, kiedy masz pewność, że best jest poprawny.</details>
+<details><summary>Test na papierze</summary>Dla {2,5,5} cztery kolejne wyniki to 1, 2, 0, −1. Po pierwszym wywołaniu tablica ma postać {2,0,5}. Dla {0} nie wolno zapisać pod indeksem −1.</details>
+<label><input type=checkbox> <b>B</b> Wybierz pozycję z wiersza sceny. Dla i=7, j=2 i ośmiu utworów tytuł to Red Light. Który indeks zerujesz, 2 czy 1?</label>
+<details><summary>Sprawdź indeksy</summary>Wyzeruj pozycję 2. Liczba 1 jest indeksem w katalogu tytułów. Nie zmieniaj katalogu.</details>
+<h2>03 &nbsp; Dwie kasy i jeden skarbiec · 25 min</h2>
+<b>A</b> Obie kasy zwiększają ten sam licznik po 100 000 razy. Zadeklaruj jeden obiekt Shared w main i przekaż jego adres obu kasom. Napisz funkcję deposit(Shared *s), która bezpiecznie dodaje 1.
+<details><summary>Minimalny wzorzec</summary><pre>typedef struct { pthread_mutex_t mu; int sum; } Shared;
+// W main, przed utworzeniem wątków
+Shared s = {.sum = 0};
+CHECK(pthread_mutex_init(&amp;s.mu, NULL));
+// W deposit, gdzie s jest wskaźnikiem
+CHECK(pthread_mutex_lock(&amp;s-&gt;mu));
+++s-&gt;sum;
+CHECK(pthread_mutex_unlock(&amp;s-&gt;mu));</pre>Po obu joinach zniszcz mu. Wynik zawsze 200 000. Jednorazowy dobry wynik bez blokady nie dowodzi poprawności.</details>
+<label><input type=checkbox> <b>B</b> Dokończ etap 2. Użyj tablicy struktur Stage, każda ma własne votes[8] i mu. Głosujący i Sailor Twift muszą użyć tego samego mu dla danego i. Inicjalizuj wszystkie blokady przed startem. Nie kopiuj gotowych struktur z muteksami.</label>
+<details><summary>Jak sprawdzić, czy głosy nie znikają?</summary>Testowo sumuj wartości zabrane przed wyzerowaniem. Po joinach pozostałe + zabrane = 5 × N. Zwalniaj blokadę również dla pustej sceny. Wystarczy zapamiętać indeks, bo napisy w songs.h są stałe.</details>
+<h2>04 &nbsp; Zamknięcie sklepu · 25 min</h2>
+<b>A</b> Zacznij bez kas. Główny wątek ma wypisywać „raport” po SIGUSR1 i kończyć po Ctrl+C. Potem przenieś odbiór do oddzielnego wątku, a kasom każ sprawdzać wspólną flagę co 100 ms.
+<details><summary>Kolejność operacji</summary><pre>sigset_t set;
+if (sigemptyset(&amp;set) == -1 ||
+    sigaddset(&amp;set, SIGINT) == -1 ||
+    sigaddset(&amp;set, SIGUSR1) == -1) {
+    perror("signal set"); exit(EXIT_FAILURE);
+}
+CHECK(pthread_sigmask(SIG_BLOCK, &amp;set, NULL));
+// Dopiero teraz pthread_create. W pętli odbiorcy:
+int sig;
+CHECK(sigwait(&amp;set, &amp;sig));</pre>Jeśli przekazujesz do wątku wskaźnik sigset_t *mask, piszesz sigwait(mask, &amp;sig). Wynik funkcji to kod błędu, numer sygnału trafia do sig. Przy SIGINT ustaw stop pod muteksem i wróć z wątku. Czytaj stop pod tym samym muteksem. Nie trzymaj go w sigwait ani join.</details>
+<label><input type=checkbox> <b>B</b> Etap 3, najpierw samo zatrzymanie. Testuj Ctrl+C podczas przejazdu. Gdy program wisi, sprawdź, czy odbiorca po ustawieniu stop nie wraca do sigwait.</label>
+<h2>05 &nbsp; Raport z jednej chwili · 20 min</h2>
+<b>A</b> Kasa 0 ma 10 zł, kasa 1 ma 20 zł. Przenieś 5 zł z 0 do 1. Raport odczytał pierwszą kasę przed przelewem i drugą po nim. Jaką sumę pokaże? Napisz funkcję kopiującą oba salda pod blokadami.
+<details><summary>Dlaczego osobne odczyty nie wystarczą?</summary>Raport pokaże 10 + 25 = 35, choć pieniędzy było zawsze 30. Zajmij oba muteksy w kolejności 0, 1, skopiuj obie liczby, zwolnij 1, 0 i dopiero drukuj. Przelew też musi blokować obie kasy w tej samej kolejności, nawet jeśli płynie z 1 do 0.</details>
+<label><input type=checkbox> <b>B</b> Uzupełnij raport SIGUSR1. W trzech kolejnych pętlach zajmij wszystkie blokady, skopiuj same liczniki, zwolnij blokady. Skontroluj rozmiary dla 16 8. Jeśli wyjście się miesza, synchronizuj wydruki osobno.</label>
+<h2>06 &nbsp; Przerwanie w połowie · 15 min</h2>
+<b>A</b> Napisz bool print_receipt(...). Drukuj po jednej z czterech linii paragonu co 250 ms. Zasymuluj zatrzymanie przed trzecią linią. Funkcja powinna zwrócić false i wypisać tylko dwie linie.
+<details><summary>Granica wykonania</summary>Najpierw sprawdź, czy kolejna linia istnieje, potem odczekaj, sprawdź stop i wypisz. Zwróć true po wyjściu z pętli. Nie śpij po ostatnim wersie. Nie trzymaj blokady kasy w trakcie drukowania.</details>
+<label><input type=checkbox> <b>B</b> Etap 4. Przejdź po lines do NULL. W trakcie śpiewania wyślij SIGUSR1, potem przerwij następny występ. Porównaj liczbę pełnych tekstów z wynikiem końcowym.</label>
+<h2>Próba na czas · 150 min</h2>
+<p>Proponowany trening. 10 min na przeczytanie całości i rozpisanie danych, 25 na etap 1, 30 na etap 2, 45 na etap 3, 25 na etap 4, 15 na testy. W terminalu 1 uruchom ./sop-tour 3 2. W terminalu 2 sprawdź PID przez pgrep -a -x sop-tour i wyślij kill -USR1 PID, podstawiając właściwy numer. Wróć do pierwszego terminala i użyj Ctrl+C.</p>
+<pre>gcc -g -O1 -fsanitize=thread -pthread tour.c -o race
+./race 16 8</pre>
+<p>Jeżeli środowisko obsługuje ThreadSanitizer, sprawdź też flagę stop i odczyty raportu. Brak ostrzeżeń w jednym uruchomieniu nie gwarantuje braku wyścigów.</p>
+<h2>Dodatkowe 25 min · wariant Bitronki</h2>
+<p>Zamień dwa różne elementy w jednym wierszu, tym razem z muteksem na element. Najpierw zajmij mniejszy indeks. Dodaj osobny test, w którym anulujesz pracownika podczas snu w sekcji krytycznej. Jak uniknąć pozostawienia zajętej blokady?</p>
+<details><summary>Sprawdź przed próbą</summary>Przy odroczonym anulowaniu zarejestruj funkcję odblokowującą po zajęciu każdego muteksu, przed pierwszym punktem anulowania. Użyj sparowanych pthread_cleanup_push i pthread_cleanup_pop(1) w tym samym zakresie, zdejmując blokady od ostatniej. Sprawdź wynik pthread_join przez porównanie z PTHREAD_CANCELED. Przy zwykłej fladze stop taka komplikacja jest zbędna.</details>
+<p><a href="https://sop.mini.pw.edu.pl/pl/sop1/lab/l3/">Tutorial L3</a> · prog17.c – argumenty, prog18.c – muteks, prog19.c – maska i sigwait, prog20.c – anulowanie. <a href="https://sop.mini.pw.edu.pl/pl/sop1/lab/l3/example4/">Bitronka</a> · <a href="https://sop.mini.pw.edu.pl/pl/sop1/lab/l3/example3/">Tor wyścigowy</a></p></html>
