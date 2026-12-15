@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Generator kodu – SOP1 L3 (tryb zmian)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #222; background: #f3f3f3; }
+  .wrap { display: flex; height: 100vh; }
+  #opts { width: 480px; flex: none; overflow-y: auto; padding: 10px 14px 20px; background: #fff; border-right: 1px solid #ccc; }
+  #opts h1 { font-size: 16px; margin: 4px 0 2px; }
+  #opts .hint { font-size: 12px; color: #666; margin: 0 0 10px; }
+  #outpane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .bar { padding: 8px 12px; border-bottom: 1px solid #ccc; background: #fafafa; display: flex; gap: 12px; align-items: center; }
+  .bar button { font-size: 14px; padding: 4px 18px; cursor: pointer; }
+  #copied { color: #2a7a2a; font-size: 13px; }
+  #globalNotes { font-size: 12px; color: #a15c00; }
+  /* tryb zmian */
+  .bar { flex-wrap: wrap; }
+  .bar label.hl { display: inline; margin: 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+  #hlCtl { display: inline-flex; gap: 6px; align-items: center; }
+  #hlCtl.hidden, #hlLegend.hidden { display: none; }
+  #hlCtl button { font-size: 13px; padding: 2px 9px; }
+  #hlInfo { font-size: 12px; color: #444; }
+  #hlLegend { padding: 3px 12px; font-size: 12px; color: #555; border-bottom: 1px solid #ddd; background: #fafafa; }
+  #hlLegend b { font-weight: normal; padding: 0 5px; }
+  #out span { display: inline-block; min-width: 100%; height: 1.35em; vertical-align: top; }
+  #out .c-add, #hlLegend .c-add { background: #dcf5dc; }
+  #out .c-mod, #hlLegend .c-mod { background: #fff1b8; }
+  #out .c-add.c-fresh { background: #a9e6a9; }
+  #out .c-mod.c-fresh { background: #ffdf6b; }
+  #out .c-fresh, #hlLegend .c-fresh { box-shadow: inset 4px 0 0 #1f8f1f; }
+  #out .c-delmark, #hlLegend .c-delmark { box-shadow: inset 0 2px 0 #d33; }
+  #out .c-delmark.c-fresh { box-shadow: inset 0 2px 0 #d33, inset 4px 0 0 #1f8f1f; }
+  #out .c-flash { outline: 2px solid #3a6fd8; outline-offset: -1px; }
+  pre { flex: 1; margin: 0; padding: 12px 14px; overflow: auto; background: #fff;
+        font: 13px/1.35 Consolas, "DejaVu Sans Mono", "Courier New", monospace; white-space: pre; tab-size: 4; }
+  fieldset { border: 1px solid #c8c8c8; border-radius: 4px; margin: 0 0 10px; padding: 4px 10px 8px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label { display: block; margin: 3px 0; }
+  label.inline { display: inline; margin-right: 10px; }
+  .body { margin-left: 4px; }
+  .sub { margin-left: 22px; }
+  .off { opacity: .45; }
+  .note { color: #a15c00; font-size: 12px; margin: 3px 0 0; }
+  .small { font-size: 12px; color: #666; }
+  input[type=text] { width: 70px; }
+  table.sig { border-collapse: collapse; }
+  table.sig td { padding: 1px 6px 1px 0; }
+  table.fields { border-collapse: collapse; margin-bottom: 4px; }
+  table.fields th { font-size: 12px; font-weight: normal; color: #666; text-align: left; padding: 0 4px 0 0; }
+  table.fields td { padding: 1px 4px 1px 0; }
+  table.fields input[type=text].fname { width: 90px; }
+  table.fields input[type=text].fval { width: 80px; }
+  table.fields button { padding: 0 6px; cursor: pointer; }
+  table.fields input[type=text].kname { width: 130px; }
+  table.fields input[type=text].knum { width: 50px; }
+  tr.off input, tr.off select { background: #fde8e8; }
+  select { font-size: 13px; max-width: 100%; }
+  #opts { overflow-x: hidden; }
+  @media (max-width: 900px) {
+    .wrap { flex-direction: column; height: auto; }
+    #opts { width: auto; border-right: none; border-bottom: 1px solid #ccc; }
+    pre { min-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="opts">
+    <h1>Generator kodu – SOP1 L3</h1>
+    <p class="hint">Kod wklej pod <code>usage()</code> w pliku startowym. Wszystko generowane szablonami, bez sieci.</p>
+
+    <fieldset>
+      <legend>Ogólne</legend>
+      <label><input type="checkbox" id="g_he"> Owijaj wywołania pthread_* w HANDLE_ERR(...)</label>
+      <label><input type="checkbox" id="g_comments"> Komentarze objaśniające (co i kiedy się dzieje)</label>
+      <label><input type="checkbox" id="g_header"> Pokaż nagłówek (include + makra)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend><label class="inline"><input type="checkbox" id="A"> A. Wątki robocze</label></legend>
+      <div class="body" id="A_body">
+        <div>Rodzaje wątków – każdy rodzaj to osobna funkcja wątku z własnymi args:</div>
+        <table class="fields">
+          <thead><tr><th>funkcja wątku</th><th>ile wątków</th><th>liczba</th><th></th></tr></thead>
+          <tbody id="kindsBody"></tbody>
+        </table>
+        <button type="button" id="addKind">+ Dodaj rodzaj wątku</button>
+        <label>Zmienna z liczbą wątków: <input type="text" id="a_n"> <span class="small">(parametr programu dla rodzajów z „n”)</span></label>
+        <label><input type="radio" name="a_mode" id="a_mode_join" value="join"> łączone (pthread_create + pthread_join)</label>
+        <label><input type="radio" name="a_mode" id="a_mode_detach" value="detach"> odłączone (pthread_attr_t, PTHREAD_CREATE_DETACHED)</label>
+        <label><input type="checkbox" id="a_seed"> Własny seed dla każdego wątku (rand_r)</label>
+        <label><input type="checkbox" id="a_shared"> Wspólna struktura shared_t z mutexem (wskaźnik w args, sekcja pod mutexem)</label>
+        <label class="sub"><input type="checkbox" id="a_counter"> pole <code>int counter</code> (licznik pod mutexem)</label>
+        <label><input type="checkbox" id="a_result"> Wątek zwraca wynik (malloc int, odbiór w pthread_join, free)</label>
+        <label><input type="checkbox" id="a_loop"> Wątki pracują w pętli, dopóki nie ma flagi stop <span class="small">(wymaga B z „stop”)</span></label>
+        <div id="notes_A"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><label class="inline"><input type="checkbox" id="B"> B. Sygnały (sigwait)</label></legend>
+      <div class="body" id="B_body">
+        <div>Kto odbiera sygnały:</div>
+        <div class="sub">
+          <label><input type="radio" name="b_where" id="b_where_thread" value="thread"> osobny wątek sygnałowy (signal_thread)</label>
+          <label><input type="radio" name="b_where" id="b_where_main" value="main"> w main (sigwait w pętli głównej, bez dodatkowego wątku)</label>
+        </div>
+        <table class="sig" id="sigTable"></table>
+        <label><input type="checkbox" id="b_alarm"> alarm(T) w main: SIGALRM po T = <input type="text" id="b_alarm_s"> s <span class="small">(wymaga SIGALRM)</span></label>
+        <div id="notes_B"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><label class="inline"><input type="checkbox" id="C"> C. Pętla wątku głównego</label></legend>
+      <div class="body" id="C_body">
+        <label>Okres: <input type="text" id="c_period">
+          <select id="c_unit">
+            <option value="ms">ms (msleep)</option>
+            <option value="s">s (sleep)</option>
+          </select>
+        </label>
+        <div>Koniec pętli, gdy:</div>
+        <div class="sub">
+          <label><input type="checkbox" id="c_endStop"> ustawiona flaga stop (B z akcją „stop”)</label>
+          <label><input type="checkbox" id="c_endFinished"> wszystkie odłączone wątki skończyły (A detached)</label>
+          <label><input type="checkbox" id="c_endIter"> po T iteracjach, T = <input type="text" id="c_iters"></label>
+        </div>
+        <div id="notes_C"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><label class="inline"><input type="checkbox" id="D"> D. Anulowanie wątków (pthread_cancel)</label></legend>
+      <div class="body" id="D_body">
+        <label>Po sekcji z mutexem:
+          <select id="d_pop">
+            <option value="1">pthread_cleanup_pop(1) – handler odblokuje mutex</option>
+            <option value="0">pthread_cleanup_pop(0) + ręczny unlock</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="d_check"> Sprawdzaj, czy join zwrócił PTHREAD_CANCELED</label>
+        <label><input type="checkbox" id="d_state"> Sekcja nieprzerywalna (pthread_setcancelstate DISABLE/ENABLE)</label>
+      </div>
+      <div id="notes_D"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dodatkowe pola w strukturach</legend>
+      <table class="fields">
+        <thead><tr><th>typ</th><th>nazwa</th><th>rozmiar/wart.</th><th>gdzie</th><th></th></tr></thead>
+        <tbody id="fieldsBody"></tbody>
+      </table>
+      <button type="button" id="addField">+ Dodaj pole</button>
+      <div class="small">int: wartość początkowa (opcjonalna: liczba, n, a w args_t też i = numer wątku w jego rodzaju; rodzaj „1” dostaje 0).
+        Tablice: rozmiar (liczba, n albo np. n * 2). malloc/init i destroy/free generują się same.
+        args_t jest wspólnym typem: jego pola dostaje każdy rodzaj wątku.</div>
+      <div id="notes_F"></div>
+    </fieldset>
+  </div>
+
+  <div id="outpane">
+    <div class="bar">
+      <button id="copyBtn" type="button">Kopiuj</button>
+      <span id="copied"></span>
+      <label class="hl" title="Po włączeniu wszystko, co zmienisz, jest podświetlone względem stanu z chwili włączenia"><input type="checkbox" id="hlMode"> Tryb zmian</label>
+      <span id="hlCtl" class="hidden">
+        <button id="hlPrev" type="button" title="Poprzedni blok zmian">▲</button>
+        <button id="hlNext" type="button" title="Następny blok zmian">▼</button>
+        <button id="hlAccept" type="button" title="Obecny kod staje się nowym punktem odniesienia (np. po przekopiowaniu etapu)">Przyjmij zmiany</button>
+        <span id="hlInfo"></span>
+      </span>
+      <span id="globalNotes"></span>
+    </div>
+    <div id="hlLegend" class="hidden">
+      <b class="c-add">dodane</b> <b class="c-mod">zmienione (najedź: stara wersja)</b>
+      <b class="c-delmark">tu coś usunięto (najedź)</b> <b class="c-fresh">ostatnie kliknięcie</b>
+    </div>
+    <pre id="out"></pre>
+  </div>
+</div>
+
+<script>
+// ===== Generator: czyste funkcje (bez DOM), testowane automatycznie =====
+
+var SIGNALS = ['SIGINT', 'SIGQUIT', 'SIGUSR1', 'SIGUSR2', 'SIGTERM', 'SIGALRM'];
+var FIELD_TYPES = ['int', 'intArr', 'mutex', 'mutexArr'];
+
+var DEFAULTS = {
+  g_he: true, g_comments: true, g_header: false,
+  A: true, a_n: 'n', a_mode: 'join', a_seed: true, a_shared: false, a_counter: false, a_result: false, a_loop: true,
+  B: false, b_where: 'thread',
+  b_SIGINT: true, b_SIGINT_act: 'todo',
+  b_SIGQUIT: true, b_SIGQUIT_act: 'stop',
+  b_SIGUSR1: false, b_SIGUSR1_act: 'todo',
+  b_SIGUSR2: false, b_SIGUSR2_act: 'todo',
+  b_SIGTERM: false, b_SIGTERM_act: 'stop',
+  b_SIGALRM: false, b_SIGALRM_act: 'todo',
+  b_alarm: false, b_alarm_s: '5',
+  C: false, c_period: '100', c_unit: 'ms', c_endStop: true, c_endFinished: true, c_endIter: false, c_iters: '10',
+  D: false, d_pop: '1', d_check: true, d_state: false,
+  kinds: [{ name: 'worker', count: 'n', num: '2' }],   // rodzaje wątków: count = '1' | 'n' | 'fixed' (num)
+  fields: []   // [{type, name, val, loc}]
+};
+
+var C_KEYWORDS = ('auto break case char const continue default do double else enum extern float for goto if inline int long ' +
+  'register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while asm typeof ' +
+  'bool true false nullptr constexpr static_assert thread_local alignas alignof typeof_unqual').split(' ');   // + C23 (domyślne w gcc 15)
+
+// funkcje / zmienne / makra z nagłówków pliku startowego (errno, pthread, signal, stdio, stdlib, string, time, unistd,
+// a na wszelki wypadek też ctype, sys/time, sys/wait) – takiej nazwy nie może mieć funkcja wątku ani zmienna w main
+var LIBC_NAMES = ('abort abs access alarm alloca atexit atof atoi atol atoll bcmp bcopy brk bsearch bzero calloc chdir chown ' +
+  'chroot clearerr clock close ctime daemon daylight difftime div dup dup2 environ execl execle execlp execv execve execvp exit ' +
+  'fclose fdopen feof ferror fflush ffs fgetc fgets fileno fopen fork fprintf fputc fputs fread free freopen fscanf fseek fsync ' +
+  'ftell ftruncate fwrite getc getchar getcwd getenv getitimer getline getopt getpid getppid gets gettimeofday getuid gmtime index ' +
+  'isalnum isalpha isascii isatty isblank iscntrl isdigit isgraph islower isprint ispunct isspace isupper isxdigit kill killpg ' +
+  'labs ldiv link localtime lseek malloc memchr memcmp memcpy memmove memset mktime nanosleep nice offsetof open optarg opterr ' +
+  'optind optopt pause pclose perror pipe popen printf psignal putc putchar putenv puts qsort raise rand rand_r random read ' +
+  'readlink realloc realpath remove rename rewind rindex rmdir sbrk scanf select setbuf setenv setitimer setvbuf sleep snprintf ' +
+  'sprintf srand srandom sscanf stpcpy strcat strchr strcmp strcpy strdup strerror strftime strlen strncat strncmp strncpy ' +
+  'strrchr strsep strstr strtod strtok strtol strtoul symlink sync sysconf system time timeradd timerclear timercmp timerisset ' +
+  'timersub timezone tmpfile toascii tolower toupper truncate ttyname tzname ualarm unlink unsetenv usleep vfork vfprintf ' +
+  'vprintf vsnprintf vsprintf wait waitid waitpid write').split(' ');
+
+// nazwy z wygenerowanego kodu: funkcje, typy i zmienne lokalne (w main i w funkcjach wątków)
+var GEN_NAMES = ('main argc argv usage msleep signal_thread unlock_mutex args arg shared shared_t args_t mask attr sigtid tid ' +
+  'i j it r res result seed sig quit done stop ERR HANDLE_ERR NULL unix linux i386 stdin stdout stderr errno').split(' ');
+
+function isIdent(s) { return /^[A-Za-z_][A-Za-z0-9_]*$/.test(s); }
+
+// nazwa zajęta dla funkcji wątku / zmiennej lokalnej w main
+function nameTaken(nm) {
+  return C_KEYWORDS.indexOf(nm) >= 0 || LIBC_NAMES.indexOf(nm) >= 0 || GEN_NAMES.indexOf(nm) >= 0 ||
+    /^_/.test(nm) || /_t$/.test(nm) || /^(pthread|sched|clock|timer)_/.test(nm) || /^sig/.test(nm) ||
+    /^(si|sa|sigev|sv|ss)_/.test(nm) || /^[A-Z][A-Z0-9_]+$/.test(nm);   // WIELKIE (2+ znaki) = zwykle makro
+}
+
+// 1 wątek, 2-4 wątki, 5+ wątków (12-14 wątków)
+function watkiWord(x) {
+  if (x === 1) return 'wątek';
+  var d = x % 10, h = x % 100;
+  return (d >= 2 && d <= 4 && !(h >= 12 && h <= 14)) ? 'wątki' : 'wątków';
+}
+
+// nazwy pól: słowa kluczowe, pola wbudowane, makra z nagłówków (errno, linux, sa_*, si_* ...)
+var FIELD_RESERVED = C_KEYWORDS.concat('stop finished counter mask mutex tid seed shared errno unix linux i386 stdin stdout stderr'.split(' '));
+function fieldNameTaken(nm) {
+  return FIELD_RESERVED.indexOf(nm) >= 0 || /^_/.test(nm) || /_t$/.test(nm) ||
+    /^(si|sa|sigev|sv|ss)_/.test(nm) || !/[a-z]/.test(nm);
+}
+
+var HEADER = [
+  '#include <errno.h>',
+  '#include <pthread.h>',
+  '#include <signal.h>',
+  '#include <stdio.h>',
+  '#include <stdlib.h>',
+  '#include <string.h>',
+  '#include <time.h>',
+  '#include <unistd.h>',
+  '',
+  '#define ERR(source) (perror(source), fprintf(stderr, "%s:%d\\n", __FILE__, __LINE__), exit(EXIT_FAILURE))',
+  '',
+  '#define HANDLE_ERR(func)                                                             \\',
+  '    ({                                                                               \\',
+  '        int __result = func;                                                         \\',
+  '        if (__result != 0)                                                           \\',
+  '        {                                                                            \\',
+  '            fprintf(stderr, #func);                                                  \\',
+  '            fprintf(stderr, ": %s %s:%d\\n", strerror(__result), __FILE__, __LINE__); \\',
+  '            exit(EXIT_FAILURE);                                                      \\',
+  '        }                                                                            \\',
+  '    })',
+  '',
+  'void usage(char *pname)',
+  '{',
+  '    fprintf(stderr, "Usage: %s ...\\n", pname);',
+  '    exit(EXIT_FAILURE);',
+  '}'
+].join('\n');
+
+var MSLEEP = [
+  'void msleep(unsigned int milisec)',
+  '{',
+  '    time_t sec = (int)(milisec / 1000);',
+  '    milisec = milisec - (sec * 1000);',
+  '    struct timespec req = {0};',
+  '    req.tv_sec = sec;',
+  '    req.tv_nsec = milisec * 1000000L;',
+  '    if (nanosleep(&req, &req))',
+  '        ERR("nanosleep");',
+  '}'
+].join('\n');
+
+function posInt(v, def, max) {
+  var s = String(v === undefined ? '' : v).trim();
+  if (!/^[0-9]+$/.test(s)) return null;
+  var x = parseInt(s, 10);
+  if (x < 1 || x > max) return null;
+  return x;
+}
+
+// Rozmiar tablicy: liczby >= 1, zmienna z liczbą wątków (gdy jest), +, *, nawiasy.
+// Tylko + i * -> wynik zawsze >= 1; stałe ograniczone, żeby gcc nie ostrzegał o przepełnieniu.
+function parseSize(src, nName) {
+  var s = String(src === undefined ? '' : src);
+  if (!/^[\sA-Za-z0-9_+*()]*$/.test(s)) return null;
+  var toks = s.match(/[0-9]+|[A-Za-z_][A-Za-z0-9_]*|[+*()]/g);
+  if (!toks) return null;
+  var pos = 0, LIMIT = 10000000;
+  function atom() {
+    var t = toks[pos];
+    if (t === undefined) throw 0;
+    if (/^[1-9][0-9]*$/.test(t)) {
+      pos++;
+      var v = parseInt(t, 10);
+      if (v > LIMIT) throw 0;
+      return { v: v, s: t };
+    }
+    if (nName && t === nName) { pos++; return { v: 1, s: t }; }
+    if (t === '(') {
+      pos++;
+      var e = sum();
+      if (toks[pos] !== ')') throw 0;
+      pos++;
+      return { v: e.v, s: '(' + e.s + ')' };
+    }
+    throw 0;
+  }
+  function prod() {
+    var a = atom();
+    while (toks[pos] === '*') { pos++; var b = atom(); a = { v: a.v * b.v, s: a.s + ' * ' + b.s }; if (a.v > LIMIT) throw 0; }
+    return a;
+  }
+  function sum() {
+    var a = prod();
+    while (toks[pos] === '+') { pos++; var b = prod(); a = { v: a.v + b.v, s: a.s + ' + ' + b.s }; if (a.v > LIMIT) throw 0; }
+    return a;
+  }
+  try {
+    var r = sum();
+    if (pos !== toks.length) return null;
+    return r.s;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Surowe opcje (stan formularza) -> opcje efektywne + notatki + wymuszone pola
+function normalize(r) {
+  var o = {}, notes = { G: [], A: [], B: [], C: [], D: [], F: [] }, forced = {}, rowOff = {}, kindOff = {};
+
+  o.he = !!r.g_he;
+  o.comments = !!r.g_comments;
+  o.header = !!r.g_header;
+
+  // --- A: rodzaje wątków
+  o.A = !!r.A;
+  var rawKinds = (r.kinds && r.kinds.length) ? r.kinds : DEFAULTS.kinds;
+  var multi = rawKinds.length > 1;   // przy jednym rodzaju tablica args nazywa się po prostu args
+  var kNames = rawKinds.map(function (k) { return String(k.name === undefined ? '' : k.name).trim(); });
+  var nv = String(r.a_n === undefined ? '' : r.a_n).trim();
+  if (!isIdent(nv) || nameTaken(nv) ||
+      (nv !== 'n' && kNames.some(function (nm) { return nm === nv || (multi && nm + '_args' === nv); }))) {
+    if (o.A) notes.A.push('Nazwa „' + nv + '” jest niepoprawna albo zajęta – używam n.');
+    nv = 'n';
+  }
+  o.n = nv;
+
+  var taken = {};
+  taken[o.n] = true;
+  var badKind = {};
+  var accepted = kNames.map(function (nm, k) {
+    var bad = null;
+    if (!nm) bad = 'wpisz nazwę funkcji wątku';
+    else if (!isIdent(nm)) bad = '„' + nm + '” to nie jest poprawna nazwa w C';
+    else if (nameTaken(nm) || (multi && nameTaken(nm + '_args')))
+      bad = 'nazwa „' + nm + '” zajęta (słowo kluczowe, funkcja z biblioteki, makro albo nazwa z generatora)';
+    else if (taken[nm] || (multi && taken[nm + '_args']))
+      bad = 'nazwa „' + nm + '” się powtarza albo koliduje z inną nazwą (zmienna ' + o.n + ', ' + 'args innego rodzaju)';
+    if (bad) { badKind[k] = bad; return null; }
+    taken[nm] = true;
+    if (multi) taken[nm + '_args'] = true;
+    return nm;
+  });
+  o.kinds = [];
+  rawKinds.forEach(function (rk, k) {
+    var L = 'Rodzaj ' + (k + 1) + ': ';
+    var nm = accepted[k];
+    if (nm === null) {
+      // zastępcza nazwa, żeby kod dalej się kompilował
+      var s = multi ? k + 1 : 0;
+      do { nm = 'worker' + (s ? s : ''); s++; } while (taken[nm] || (multi && taken[nm + '_args']));
+      taken[nm] = true;
+      if (multi) taken[nm + '_args'] = true;
+      kindOff[k] = true;
+      if (o.A) notes.A.push(L + badKind[k] + ' – używam ' + nm + '.');
+    }
+    var cm = (rk.count === '1' || rk.count === 'fixed') ? rk.count : 'n';
+    var num = null;
+    if (cm === 'fixed') {
+      num = posInt(rk.num, 2, 1000);
+      if (num === null) {
+        num = 2;
+        kindOff[k] = true;
+        if (o.A) notes.A.push(L + 'liczba wątków musi być z zakresu 1–1000 – używam 2.');
+      }
+    }
+    o.kinds.push({
+      name: nm,
+      single: cm === '1',              // jeden wątek: args to zwykła zmienna
+      dyn: cm === 'n',                 // n wątków: args na stercie (malloc)
+      num: num,                        // stała liczba: tablica args na stosie
+      cnt: cm === '1' ? '1' : (cm === 'n' ? o.n : String(num)),
+      av: multi ? nm + '_args' : 'args'
+    });
+  });
+  // łączna liczba wątków roboczych (dla finished == ...)
+  var nDyn = 0, nConst = 0;
+  o.kinds.forEach(function (k) { if (k.dyn) nDyn++; else nConst += k.single ? 1 : k.num; });
+  var tt = [];
+  if (nDyn) tt.push(nDyn === 1 ? o.n : nDyn + ' * ' + o.n);
+  if (nConst) tt.push(String(nConst));
+  o.total = tt.join(' + ');
+
+  o.detach = o.A && r.a_mode === 'detach';
+  o.join = o.A && !o.detach;
+  o.seed = o.A && !!r.a_seed;
+
+  // --- B
+  o.sigs = [];
+  if (r.B) {
+    SIGNALS.forEach(function (s) {
+      if (r['b_' + s]) o.sigs.push({ name: s, stop: r['b_' + s + '_act'] === 'stop' });
+    });
+    if (!o.sigs.length) notes.B.push('Zaznacz co najmniej jeden sygnał – bez tego blok B jest pomijany.');
+  }
+  o.B = !!r.B && o.sigs.length > 0;
+  o.sigMain = o.B && r.b_where === 'main';    // sigwait w pętli głównej main
+  o.sigThread = o.B && !o.sigMain;            // osobny wątek sygnałowy
+  o.hasStop = o.B && o.sigs.some(function (s) { return s.stop; });
+  if (o.B && !o.hasStop)
+    notes.B.push(o.sigMain ? 'Żaden sygnał nie ma akcji „stop” – pętla sigwait w main nigdy się nie kończy.'
+                           : 'Żaden sygnał nie ma akcji „stop” – wątek sygnałowy działa w nieskończoność.');
+  if (o.sigMain)
+    notes.B.push('W main: maska blokowana przed pthread_create, potem main czeka w sigwait (nie ma wątku sygnałowego). Blok C jest wtedy wyłączony.');
+  var hasAlrm = o.sigs.some(function (s) { return s.name === 'SIGALRM'; });
+  if (!hasAlrm) {
+    forced.b_alarm = false;
+    if (r.B && r.b_alarm) notes.B.push('alarm(T) wymaga zaznaczonego SIGALRM.');
+  }
+  o.alarm = o.B && hasAlrm && !!r.b_alarm;
+  var asec = posInt(r.b_alarm_s, 5, 3600);
+  if (asec === null) {
+    asec = 5;
+    if (o.alarm) notes.B.push('Niepoprawne T dla alarm (1–3600 s) – używam 5.');
+  }
+  o.alarmSec = asec;
+
+  // --- C
+  if (o.sigMain) {
+    forced.C = false;
+    notes.C.push('Sygnały w main: pętlą główną jest pętla sigwait, a sigwait usypia main aż do sygnału, więc okres i warunki ' +
+      'końca z C by nie działały – C wyłączone. Pracę co okres zostaw wątkom roboczym, a limit czasu zrób przez ' +
+      'alarm(T) + SIGALRM z akcją „stop”.');
+  }
+  o.C = !!r.C && !o.sigMain;
+  o.unit = r.c_unit === 's' ? 's' : 'ms';
+  var per = posInt(r.c_period, 100, o.unit === 's' ? 3600 : 3600000);
+  if (per === null) {
+    per = o.unit === 's' ? 1 : 100;
+    if (o.C) notes.C.push('Niepoprawny okres – używam ' + per + ' ' + o.unit + '.');
+  }
+  o.period = per;
+  var it = posInt(r.c_iters, 10, 100000000);
+  if (it === null) {
+    it = 10;
+    if (o.C && r.c_endIter) notes.C.push('Niepoprawne T – używam 10.');
+  }
+  o.iters = it;
+  if (!o.hasStop) {
+    forced.c_endStop = false;
+    if (o.C) notes.C.push('Flaga stop wymaga B z co najmniej jednym sygnałem „stop”.');
+  }
+  if (!o.detach) {
+    forced.c_endFinished = false;
+    if (o.C) notes.C.push('„Wszystkie skończyły” tylko dla odłączonych wątków (A detached).');
+  }
+  o.endStop = o.C && !!r.c_endStop && o.hasStop;
+  o.endFinished = o.C && !!r.c_endFinished && o.detach;
+  o.endIter = o.C && !!r.c_endIter;
+  if (o.C && !o.endStop && !o.endFinished && !o.endIter)
+    notes.C.push('Pętla nie ma warunku końca – jest nieskończona.');
+
+  // --- D (wymaga wątków łączonych i pętli w main, która decyduje, kiedy anulować: C albo pętla sigwait)
+  var dOk = o.join && (o.C || o.sigMain);
+  if (!dOk) {
+    forced.D = false;
+    notes.D.push('Wymaga: A z wątkami łączonymi (join) oraz C albo sygnałów w main (pętla w main decyduje, kiedy anulować).');
+  }
+  o.D = !!r.D && dOk;
+  o.pop = r.d_pop === '0' ? 0 : 1;
+  o.check = !!r.d_check;
+  o.cancelState = !!r.d_state;
+
+  // --- pętla wątków roboczych do flagi stop (przy D wątki kończy pthread_cancel)
+  o.loop = o.A && !!r.a_loop && o.hasStop && !o.D;
+  if (!o.hasStop || o.D) forced.a_loop = false;
+  if (o.A && r.a_loop && o.D)
+    notes.A.push('Z D wątki kręcą się w while (1) i kończy je pthread_cancel – pętla do flagi stop wyłączona.');
+
+  // --- shared_t z mutexem, counter, wynik
+  o.shared = o.A && (!!r.a_shared || o.detach || o.D || o.loop);
+  if (o.detach) {
+    forced.a_shared = true;
+    notes.A.push('shared_t wymuszone: odłączone wątki zwiększają finished pod mutexem.');
+  } else if (o.D) {
+    forced.a_shared = true;
+    notes.A.push('shared_t wymuszone przez D (mutex odblokowywany w cleanup handlerze).');
+  } else if (o.loop) {
+    forced.a_shared = true;
+    notes.A.push('shared_t wymuszone: wątki czytają flagę stop pod mutexem.');
+  }
+  o.counter = o.shared && !!r.a_counter;
+  if (!o.shared) forced.a_counter = false;
+  o.result = o.join && !o.D && !!r.a_result;
+  if (o.detach) {
+    forced.a_result = false;
+    notes.A.push('Wynik przez pthread_join jest tylko dla wątków łączonych.');
+  } else if (o.D) {
+    forced.a_result = false;
+    notes.A.push('Anulowany wątek nie zwraca wyniku (join daje PTHREAD_CANCELED).');
+  }
+
+  // --- dodatkowe pola
+  o.sharedFields = [];
+  o.argsFields = [];
+  var used = {};
+  (r.fields || []).forEach(function (f, k) {
+    var L = 'Pole ' + (k + 1) + ': ';
+    var name = String(f.name === undefined ? '' : f.name).trim();
+    var type = FIELD_TYPES.indexOf(f.type) >= 0 ? f.type : 'int';
+    var loc = f.loc === 'args' ? 'args' : 'shared';
+    var isArr = type === 'intArr' || type === 'mutexArr';
+    var bad = null, size = null, init = null;
+    if (!name) bad = 'wpisz nazwę.';
+    else if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) bad = '„' + name + '” to nie jest poprawna nazwa w C.';
+    else if (fieldNameTaken(name)) bad = 'nazwa „' + name + '” zajęta (słowo kluczowe, pole wbudowane, makro, *_t, _x, WIELKIE).';
+    else if (used[name]) bad = 'nazwa „' + name + '” się powtarza.';
+    else if (loc === 'args' && !o.A) bad = 'pole w args_t wymaga bloku A – pominięte.';
+    else if (loc === 'shared' && !o.A && !o.B) bad = 'pole w shared_t wymaga wątków (A lub B) – pominięte.';
+    else if (isArr) {
+      size = parseSize(f.val, o.A ? o.n : null);
+      if (size === null) bad = 'rozmiar: liczba ≥ 1' + (o.A ? ', ' + o.n : '') + ' albo wyrażenie z + i * (np. ' + (o.A ? o.n : '10') + ' * 2).';
+    }
+    if (bad) { notes.F.push(L + bad); rowOff[k] = true; return; }
+    if (type === 'int') {
+      var v = String(f.val === undefined ? '' : f.val).trim();
+      if (v !== '') {
+        if (/^-?(0|[1-9][0-9]{0,9})$/.test(v) && Math.abs(parseInt(v, 10)) <= 2147483647) init = String(parseInt(v, 10));
+        else if (loc === 'args' && v === 'i') init = 'i';
+        else if (o.A && v === o.n) init = o.n;
+        else notes.F.push(L + 'wartość „' + v + '” niepoprawna – będzie 0.');
+      }
+    }
+    used[name] = true;
+    (loc === 'args' ? o.argsFields : o.sharedFields).push({ type: type, name: name, size: size, init: init });
+  });
+
+  // main parsuje n tylko wtedy, gdy ktoś go używa (rodzaj z „n” albo pole z n)
+  var nRe = new RegExp('\\b' + o.n + '\\b');
+  var fieldsUseN = o.sharedFields.concat(o.argsFields).some(function (f) {
+    return (f.size !== null && nRe.test(f.size)) || f.init === o.n;
+  });
+  o.nParam = o.A && (o.kinds.some(function (k) { return k.dyn; }) || fieldsUseN);
+
+  // --- pochodne
+  o.needMutex = o.shared || o.B;
+  o.hasStruct = o.needMutex || o.sharedFields.length > 0;
+  o.argsShared = o.A && (o.shared || o.sharedFields.length > 0);
+  // pętla kończy się wyłącznie flagą stop -> wątek sygnałowy już się kończy, wystarczy join
+  var onlyStop = o.endStop && !o.endFinished && !o.endIter;
+  var onlyFinished = o.endFinished && !o.endStop && !o.endIter;
+  // bez C: wątki z pętlą do stop kończą się dopiero po sygnale „stop”, więc wątek sygnałowy już wyszedł
+  o.sigCancel = o.sigThread && (o.C ? !onlyStop : (o.A && !o.loop));
+  // pętla główna mogła skończyć się bez flagi stop -> main sam ją ustawia, żeby wątki wyszły z pętli
+  o.setStopAfter = o.loop && o.C && !onlyStop;
+  o.detachWait = o.detach && !(o.C && onlyFinished);
+  o.usesMsleep = (o.C && o.unit === 'ms') || o.D || o.detachWait || o.loop;
+  if (o.usesMsleep) notes.G.push('Kod zawiera msleep – jeśli plik startowy już go ma, usuń tę kopię.');
+  if (o.sigThread && !o.hasStop && !o.A && !o.C)
+    notes.G.push('Program bez sygnału „stop”, A i C nigdy się nie kończy (main czeka w pthread_join).');
+
+  return { o: o, notes: notes, forced: forced, rowOff: rowOff, kindOff: kindOff };
+}
+
+// Opcje efektywne -> kod C
+function generate(o) {
+  var out = [];
+  var IND = '    ';
+  function ind(l) { return new Array(l + 1).join(IND); }
+  // linia kodu (+ opcjonalny komentarz objaśniający na końcu)
+  function p(lvl, s, cmt) { out.push(ind(lvl) + s + (cmt && o.comments ? ' // ' + cmt : '')); }
+  // osobna linia komentarza objaśniającego
+  function c(lvl, s) { if (o.comments) out.push(ind(lvl) + '// ' + s); }
+  function blank() { out.push(''); }
+  function he(call) { return o.he ? 'HANDLE_ERR(' + call + ');' : call + ';'; }
+  function lock(lvl, m) { p(lvl, he('pthread_mutex_lock(' + m + ')')); }
+  function unlock(lvl, m) { p(lvl, he('pthread_mutex_unlock(' + m + ')')); }
+  function paren(s) { return /[+*]/.test(s) ? '(' + s + ')' : s; }
+  // pętla for: jedna linia ciała bez klamer, więcej -> z klamrami; body = [[wcięcie, tekst], ...]
+  function loop(lvl, head, body) {
+    p(lvl, head);
+    if (body.length === 1) { p(lvl + 1 + body[0][0], body[0][1]); return; }
+    p(lvl, '{');
+    body.forEach(function (b) { p(lvl + 1 + b[0], b[1]); });
+    p(lvl, '}');
+  }
+  var phase = 0;
+  function ph(text) { phase++; c(1, phase + '. ' + text); }
+  function fieldDecl(f) {
+    if (f.type === 'int') p(1, 'int ' + f.name + ';');
+    else if (f.type === 'intArr') p(1, 'int *' + f.name + ';', f.size + ' el., calloc w main');
+    else if (f.type === 'mutex') p(1, 'pthread_mutex_t ' + f.name + ';');
+    else p(1, 'pthread_mutex_t *' + f.name + ';', f.size + ' mutexów, init w main');
+  }
+  var n = o.n;
+  var multi = o.kinds.length > 1;
+  // element args wątku rodzaju k: zwykła zmienna (1 wątek) albo element tablicy [i]
+  function ea(k) { return k.single ? k.av : k.av + '[i]'; }
+  // nazwa wątku w komunikatach printf
+  function tag(k) { return multi ? k.name : 'watek'; }
+  // body dla każdego wątku rodzaju k: wprost (1 wątek) albo w pętli for po i; body = [[wcięcie, tekst], ...]
+  function each(lvl, k, body) {
+    if (k.single) body.forEach(function (b) { p(lvl + b[0], b[1]); });
+    else loop(lvl, 'for (int i = 0; i < ' + k.cnt + '; i++)', body);
+  }
+  // komentarz na końcu linii w body pętli
+  function cm(s) { return o.comments ? ' // ' + s : ''; }
+
+  if (o.header) { out.push(HEADER); blank(); }
+
+  // ---- typy
+  if (o.hasStruct) {
+    p(0, 'typedef struct');
+    p(0, '{');
+    if (o.hasStop) p(1, 'int stop;');
+    if (o.detach) p(1, 'int finished;');
+    if (o.counter) p(1, 'int counter;');
+    o.sharedFields.forEach(fieldDecl);
+    if (o.sigThread) p(1, 'sigset_t *mask;');
+    if (o.needMutex) p(1, 'pthread_mutex_t mutex;');
+    p(0, '} shared_t;');
+    blank();
+  }
+  if (o.A) {
+    p(0, 'typedef struct');
+    p(0, '{');
+    if (o.join) p(1, 'pthread_t tid;');
+    if (o.seed) p(1, 'unsigned int seed;');
+    if (o.argsShared) p(1, 'shared_t *shared;');
+    o.argsFields.forEach(fieldDecl);
+    p(0, '} args_t;');
+    blank();
+  }
+  if (o.usesMsleep) { out.push(MSLEEP); blank(); }
+
+  // ---- handler anulowania
+  if (o.D) {
+    c(0, 'cleanup handler: odblokowuje mutex, gdy wątek zostanie anulowany w trakcie sekcji');
+    p(0, 'void unlock_mutex(void *arg)');
+    p(0, '{');
+    p(1, he('pthread_mutex_unlock((pthread_mutex_t *)arg)'));
+    p(0, '}');
+    blank();
+  }
+
+  // ---- wątek sygnałowy
+  if (o.sigThread) {
+    p(0, 'void *signal_thread(void *arg)');
+    p(0, '{');
+    p(1, 'shared_t *shared = arg;');
+    p(1, 'int sig;');
+    p(1, 'while (1)');
+    p(1, '{');
+    c(2, 'wątek sygnałowy śpi w sigwait, aż przyjdzie sygnał z maski');
+    p(2, he('sigwait(shared->mask, &sig)'));
+    o.sigs.forEach(function (s, idx) {
+      p(2, (idx ? 'else if' : 'if') + ' (sig == ' + s.name + ')');
+      p(2, '{');
+      lock(3, '&shared->mutex');
+      if (s.stop) p(3, 'shared->stop = 1;');
+      else p(3, '// TODO: akcja dla ' + s.name);
+      unlock(3, '&shared->mutex');
+      if (s.stop) p(3, 'break;', 'koniec wątku sygnałowego, main zobaczy stop');
+      p(2, '}');
+    });
+    p(1, '}');
+    p(1, 'return NULL;');
+    p(0, '}');
+    blank();
+  }
+
+  // ---- wątki robocze: osobna funkcja dla każdego rodzaju
+  if (o.A) o.kinds.forEach(function (k) {
+    var usesArgs = o.seed || o.shared;          // detached, D i pętla do stop wymuszają shared
+    var declArgs = usesArgs || o.argsShared || o.argsFields.length > 0;
+    var w = (o.D || o.loop) ? 2 : 1;
+    p(0, 'void *' + k.name + '(void *arg)');
+    p(0, '{');
+    if (declArgs) p(1, 'args_t *args = arg;');
+    else p(1, '(void)arg;', 'usuń, gdy użyjesz arg');
+    if (declArgs && !usesArgs) p(1, '(void)args;', 'usuń, gdy użyjesz args');
+    if (o.seed) p(1, 'unsigned int seed = args->seed;', 'własny seed: rand_r, bo rand nie jest bezpieczne w wątkach');
+    if (o.D || o.loop) { p(1, 'while (1)'); p(1, '{'); }
+    if (o.loop) {
+      c(2, 'flagę stop kopiujemy pod mutexem do zmiennej lokalnej, break dopiero po unlock');
+      lock(2, '&args->shared->mutex');
+      p(2, 'int stop = args->shared->stop;');
+      unlock(2, '&args->shared->mutex');
+      p(2, 'if (stop)');
+      p(3, 'break;');
+    }
+    p(w, '// TODO: praca wątku');
+    if (o.seed) {
+      p(w, 'int r = rand_r(&seed) % 100;');
+      p(w, 'printf("' + (multi ? k.name + ': ' : '') + 'r = %d\\n", r);');
+    }
+    if (o.D) {
+      lock(2, '&args->shared->mutex');
+      c(2, 'handler z push wykona się tylko, gdy wątek zostanie anulowany między push a pop');
+      p(2, 'pthread_cleanup_push(unlock_mutex, &args->shared->mutex);');
+      p(2, o.counter ? 'args->shared->counter++; // TODO: sekcja pod mutexem' : '// TODO: sekcja pod mutexem');
+      if (o.pop === 1) {
+        p(2, 'pthread_cleanup_pop(1);', 'pop(1): zdejmij handler i wykonaj go = unlock');
+      } else {
+        p(2, 'pthread_cleanup_pop(0);', 'pop(0): zdejmij handler bez wykonania, więc unlock ręcznie');
+        unlock(2, '&args->shared->mutex');
+      }
+      if (o.cancelState) {
+        p(2, he('pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL)'), 'od tu anulowanie czeka do ENABLE');
+        p(2, '// TODO: sekcja, której nie wolno przerwać');
+        p(2, he('pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)'));
+      }
+      p(2, 'msleep(100);', 'punkt anulowania: tu pthread_cancel kończy wątek');
+      p(1, '}');
+    } else {
+      if (o.shared) {
+        lock(w, '&args->shared->mutex');
+        p(w, o.counter ? 'args->shared->counter++; // TODO: praca na wspólnych danych' : '// TODO: praca na wspólnych danych');
+        unlock(w, '&args->shared->mutex');
+      }
+      if (o.loop) {
+        p(2, 'msleep(100);', 'żeby pętla nie kręciła się na pusto (dostosuj albo usuń)');
+        p(1, '}');
+      }
+      if (o.detach) {
+        lock(1, '&args->shared->mutex');
+        p(1, 'args->shared->finished++;', 'ostatnia rzecz w wątku: potem main może zwolnić args');
+        unlock(1, '&args->shared->mutex');
+      }
+    }
+    if (o.result) {
+      p(1, 'int *result = malloc(sizeof(int));', 'na stercie, bo zmienna lokalna znika po return');
+      p(1, 'if (result == NULL)');
+      p(2, 'ERR("malloc");');
+      p(1, '*result = 0; // TODO: wynik wątku');
+      p(1, 'return result;');
+    } else {
+      p(1, 'return NULL;');
+    }
+    p(0, '}');
+    blank();
+  });
+
+  // ---- main
+  p(0, 'int main(int argc, char **argv)');
+  p(0, '{');
+  ph('argumenty programu');
+  if (o.nParam) {
+    p(1, 'if (argc != 2)');
+    p(2, 'usage(argv[0]);');
+    p(1, 'int ' + n + ' = atoi(argv[1]);');
+    p(1, 'if (' + n + ' <= 0)');
+    p(2, 'usage(argv[0]);');
+  } else {
+    p(1, '// TODO: argumenty programu (argc, argv, usage)');
+    p(1, 'if (argc != 1)', 'na razie program bez argumentów');
+    p(2, 'usage(argv[0]);');
+  }
+
+  if (o.B) {
+    blank();
+    ph('blokujemy sygnały PRZED pthread_create: nowe wątki dziedziczą maskę');
+    p(1, 'sigset_t mask;');
+    p(1, 'sigemptyset(&mask);');
+    o.sigs.forEach(function (s) { p(1, 'sigaddset(&mask, ' + s.name + ');'); });
+    p(1, he('pthread_sigmask(SIG_BLOCK, &mask, NULL)'));
+  }
+
+  if (o.hasStruct) {
+    blank();
+    ph('wspólne dane: shared_t na stosie main, wątki dostają wskaźnik');
+    var inits = [];
+    if (o.needMutex) inits.push('.mutex = PTHREAD_MUTEX_INITIALIZER');
+    if (o.sigThread) inits.push('.mask = &mask');
+    o.sharedFields.forEach(function (f) {
+      if (f.type === 'mutex') inits.push('.' + f.name + ' = PTHREAD_MUTEX_INITIALIZER');
+      else if (f.type === 'int' && f.init !== null) inits.push('.' + f.name + ' = ' + f.init);
+    });
+    if (!inits.length) {
+      p(1, 'shared_t shared = {0};');
+    } else if (inits.length <= 2) {
+      p(1, 'shared_t shared = {' + inits.join(', ') + '};');
+    } else {
+      p(1, 'shared_t shared = {');
+      inits.forEach(function (s) { p(2, s + ','); });
+      p(1, '};');
+    }
+    o.sharedFields.forEach(function (f) {
+      var a = 'shared.' + f.name;
+      if (f.type === 'intArr') {
+        p(1, a + ' = calloc(' + f.size + ', sizeof(int));', 'calloc zeruje tablicę');
+        p(1, 'if (' + a + ' == NULL)');
+        p(2, 'ERR("calloc");');
+      } else if (f.type === 'mutexArr') {
+        p(1, a + ' = malloc(sizeof(pthread_mutex_t) * ' + paren(f.size) + ');');
+        p(1, 'if (' + a + ' == NULL)');
+        p(2, 'ERR("malloc");');
+        c(1, 'każdy mutex z tablicy trzeba zainicjować przed użyciem');
+        p(1, 'for (int i = 0; i < ' + f.size + '; i++)');
+        p(2, he('pthread_mutex_init(&' + a + '[i], NULL)'));
+      }
+    });
+  }
+
+  if (o.sigThread) {
+    blank();
+    ph('wątek sygnałowy: jedyny, który odbiera te sygnały (sigwait)');
+    p(1, 'pthread_t sigtid;');
+    p(1, he('pthread_create(&sigtid, NULL, signal_thread, &shared)'));
+  }
+
+  if (o.A) {
+    blank();
+    ph(multi ? 'wątki robocze: każdy rodzaj ma swoją funkcję wątku i swoje args'
+             : 'wątki robocze: każdy dostaje swój element args');
+    if (o.seed) p(1, 'srand(time(NULL));', 'raz w main; wątki dostają seed z rand()');
+    // id odłączonego wątku nie jest potem potrzebne: przy kilku rodzajach / jednym wątku jedna zmienna tid na wszystkie
+    var tidOutside = o.detach && (multi || o.kinds[0].single);
+    var attrInit = function () {
+      c(1, 'DETACHED: wątek sam zwalnia zasoby po zakończeniu, nie robimy join');
+      p(1, 'pthread_attr_t attr;');
+      p(1, he('pthread_attr_init(&attr)'));
+      p(1, he('pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED)'));
+      if (tidOutside) p(1, 'pthread_t tid;', 'id odłączonego wątku nie będzie potrzebne');
+    };
+    if (o.detach && multi) attrInit();
+    o.kinds.forEach(function (k) {
+      var E = ea(k), L = k.single ? 1 : 2;
+      if (multi) c(1, k.name + ': ' + (k.single ? 'jeden wątek, args to zwykła zmienna'
+        : k.dyn ? n + ' wątków, tablica args na stercie (malloc)'
+        : k.num + ' ' + watkiWord(k.num) + ', tablica args na stosie'));
+      if (k.dyn) {
+        p(1, 'args_t *' + k.av + ' = malloc(sizeof(args_t) * ' + n + ');');
+        p(1, 'if (' + k.av + ' == NULL)');
+        p(2, 'ERR("malloc");');
+      } else if (k.single) {
+        p(1, 'args_t ' + k.av + ';');
+      } else {
+        p(1, 'args_t ' + k.av + '[' + k.num + '];');
+      }
+      if (o.detach && !multi) attrInit();
+      if (!k.single) {
+        p(1, 'for (int i = 0; i < ' + k.cnt + '; i++)');
+        p(1, '{');
+      }
+      if (o.seed) p(L, E + '.seed = rand();');
+      if (o.argsShared) p(L, E + '.shared = &shared;');
+      if (o.argsFields.length) c(L, 'pola wątku ustawiamy PRZED pthread_create');
+      o.argsFields.forEach(function (f) {
+        var a = E + '.' + f.name;
+        if (f.type === 'int') {
+          p(L, a + ' = ' + (f.init === null ? '0' : (f.init === 'i' && k.single ? '0' : f.init)) + ';');
+        } else if (f.type === 'intArr') {
+          p(L, a + ' = calloc(' + f.size + ', sizeof(int));');
+          p(L, 'if (' + a + ' == NULL)');
+          p(L + 1, 'ERR("calloc");');
+        } else if (f.type === 'mutex') {
+          p(L, he('pthread_mutex_init(&' + a + ', NULL)'));
+        } else {
+          p(L, a + ' = malloc(sizeof(pthread_mutex_t) * ' + paren(f.size) + ');');
+          p(L, 'if (' + a + ' == NULL)');
+          p(L + 1, 'ERR("malloc");');
+          p(L, 'for (int j = 0; j < ' + f.size + '; j++)');
+          p(L + 1, he('pthread_mutex_init(&' + a + '[j], NULL)'));
+        }
+      });
+      if (o.join) {
+        p(L, he('pthread_create(&' + E + '.tid, NULL, ' + k.name + ', &' + E + ')'));
+      } else {
+        if (!tidOutside) p(L, 'pthread_t tid;');
+        p(L, he('pthread_create(&tid, &attr, ' + k.name + ', &' + E + ')'));
+      }
+      if (!k.single) p(1, '}');
+    });
+    if (o.detach) p(1, he('pthread_attr_destroy(&attr)'));
+  }
+
+  if (o.alarm) {
+    blank();
+    ph('alarm: za ' + o.alarmSec + ' s jądro wyśle SIGALRM (jest w masce, więc odbierze go sigwait)');
+    p(1, 'alarm(' + o.alarmSec + ');');
+  }
+
+  if (o.C) {
+    blank();
+    ph('pętla główna');
+    var cond = [];
+    if (o.endStop) cond.push('shared.stop');
+    if (o.endFinished) cond.push('shared.finished == ' + o.total);
+    p(1, o.endIter ? 'for (int it = 0; it < ' + o.iters + '; it++)' : 'while (1)');
+    p(1, '{');
+    if (cond.length) {
+      c(2, 'flagę kopiujemy pod mutexem do zmiennej lokalnej, break dopiero po unlock');
+      lock(2, '&shared.mutex');
+      p(2, 'int quit = ' + cond.join(' || ') + ';');
+      unlock(2, '&shared.mutex');
+      p(2, 'if (quit)');
+      p(3, 'break;');
+    }
+    p(2, '// TODO: praca wątku głównego');
+    p(2, o.unit === 'ms' ? 'msleep(' + o.period + ');' : 'sleep(' + o.period + ');');
+    p(1, '}');
+  }
+
+  // ---- pętla główna = pętla sigwait (sygnały w main, bez wątku sygnałowego)
+  if (o.sigMain) {
+    blank();
+    ph('pętla główna: main sam odbiera sygnały z maski w sigwait (nie ma wątku sygnałowego)');
+    p(1, 'int sig;');
+    p(1, 'while (1)');
+    p(1, '{');
+    c(2, 'main śpi w sigwait, aż przyjdzie sygnał z maski');
+    p(2, he('sigwait(&mask, &sig)'));
+    o.sigs.forEach(function (s, idx) {
+      p(2, (idx ? 'else if' : 'if') + ' (sig == ' + s.name + ')');
+      p(2, '{');
+      lock(3, '&shared.mutex');
+      if (s.stop) p(3, 'shared.stop = 1;', 'wątki robocze zobaczą stop pod mutexem');
+      else p(3, '// TODO: akcja dla ' + s.name);
+      unlock(3, '&shared.mutex');
+      if (s.stop) p(3, 'break;', 'wychodzimy z pętli: dalej czekanie na wątki i sprzątanie');
+      p(2, '}');
+    });
+    p(1, '}');
+  }
+
+  // ---- czekanie na wątki: najpierw join, dopiero potem destroy i free
+  var needRes = o.result || (o.D && o.check);
+  // przy kilku rodzajach / jednym wątku: jedna zmienna res przed wszystkimi join
+  var resOutside = o.A && needRes && (multi || o.kinds[0].single);
+  if (o.D || o.join || o.detachWait || o.sigThread || o.setStopAfter) {
+    blank();
+    ph(o.D ? 'anulujemy wątki robocze i czekamy na wszystkie wątki, dopiero potem sprzątanie'
+           : 'czekamy na wszystkie wątki, dopiero potem sprzątanie');
+    var sep = false;
+    if (o.setStopAfter) {
+      c(1, 'pętla mogła skończyć się bez sygnału: ustawiamy stop, żeby wątki robocze wyszły ze swoich pętli');
+      lock(1, '&shared.mutex');
+      p(1, 'shared.stop = 1;');
+      unlock(1, '&shared.mutex');
+    }
+    if (resOutside) p(1, 'void *res;');
+    if (o.D) {
+      c(1, 'pthread_cancel tylko zgłasza prośbę: wątek kończy się w punkcie anulowania (msleep)');
+      o.kinds.forEach(function (k) { each(1, k, [[0, he('pthread_cancel(' + ea(k) + '.tid)')]]); });
+      o.kinds.forEach(function (k) {
+        if (o.check) {
+          var b = [];
+          if (!resOutside) b.push([0, 'void *res;']);
+          b.push([0, he('pthread_join(' + ea(k) + '.tid, &res)')]);
+          b.push([0, 'if (res == PTHREAD_CANCELED)']);
+          b.push([1, k.single ? 'printf("' + tag(k) + ' anulowany\\n");' : 'printf("' + tag(k) + ' %d anulowany\\n", i);']);
+          each(1, k, b);
+        } else {
+          each(1, k, [[0, he('pthread_join(' + ea(k) + '.tid, NULL)')]]);
+        }
+      });
+      sep = true;
+    } else if (o.join) {
+      o.kinds.forEach(function (k) {
+        if (o.result) {
+          var b = [];
+          if (!resOutside) b.push([0, 'void *res;']);
+          b.push([0, he('pthread_join(' + ea(k) + '.tid, &res)')]);
+          b.push([0, (k.single ? 'printf("wynik' + (multi ? ' ' + k.name : '') + ': %d\\n", *(int *)res);'
+                               : 'printf("wynik ' + (multi ? k.name + ' ' : '') + '%d: %d\\n", i, *(int *)res);') +
+                     ' // TODO: użyj wyniku']);
+          b.push([0, 'free(res);' + cm('wynik zaalokował wątek')]);
+          each(1, k, b);
+        } else {
+          each(1, k, [[0, he('pthread_join(' + ea(k) + '.tid, NULL)')]]);
+        }
+      });
+      sep = true;
+    }
+    if (o.detachWait) {
+      c(1, 'odłączonych nie da się joinować: czekamy, aż finished == ' + o.total);
+      p(1, 'while (1)');
+      p(1, '{');
+      lock(2, '&shared.mutex');
+      p(2, 'int done = shared.finished == ' + o.total + ';');
+      unlock(2, '&shared.mutex');
+      p(2, 'if (done)');
+      p(3, 'break;');
+      p(2, 'msleep(10);');
+      p(1, '}');
+      sep = true;
+    }
+    if (o.sigThread) {
+      if (sep) blank();
+      if (o.sigCancel) {
+        c(1, 'wątek sygnałowy może jeszcze spać w sigwait (to punkt anulowania)');
+        p(1, he('pthread_cancel(sigtid)'));
+      }
+      p(1, he('pthread_join(sigtid, NULL)'));
+    }
+  }
+
+  // ---- sprzątanie: najpierw destroy mutexów, potem free
+  var argMx = o.argsFields.filter(function (f) { return f.type === 'mutex' || f.type === 'mutexArr'; });
+  var argArr = o.argsFields.filter(function (f) { return f.type === 'intArr' || f.type === 'mutexArr'; });
+  var shMxArr = o.sharedFields.filter(function (f) { return f.type === 'mutexArr'; });
+  var shMx = o.sharedFields.filter(function (f) { return f.type === 'mutex'; });
+  var shArr = o.sharedFields.filter(function (f) { return f.type === 'intArr' || f.type === 'mutexArr'; });
+  var anyDyn = o.A && o.kinds.some(function (k) { return k.dyn; });
+  if ((o.A && argMx.length) || (o.A && argArr.length) || anyDyn || o.needMutex || shMxArr.length || shMx.length || shArr.length) {
+    blank();
+    ph('sprzątanie: najpierw pthread_mutex_destroy, potem free');
+    if (o.A && argMx.length) o.kinds.forEach(function (k) {
+      var body = [];
+      argMx.forEach(function (f) {
+        var a = ea(k) + '.' + f.name;
+        if (f.type === 'mutex') {
+          body.push([0, he('pthread_mutex_destroy(&' + a + ')')]);
+        } else {
+          body.push([0, 'for (int j = 0; j < ' + f.size + '; j++)']);
+          body.push([1, he('pthread_mutex_destroy(&' + a + '[j])')]);
+        }
+      });
+      each(1, k, body);
+    });
+    shMxArr.forEach(function (f) {
+      p(1, 'for (int i = 0; i < ' + f.size + '; i++)');
+      p(2, he('pthread_mutex_destroy(&shared.' + f.name + '[i])'));
+    });
+    shMx.forEach(function (f) { p(1, he('pthread_mutex_destroy(&shared.' + f.name + ')')); });
+    if (o.needMutex) p(1, he('pthread_mutex_destroy(&shared.mutex)'));
+    if (o.A) o.kinds.forEach(function (k) {
+      if (argArr.length) each(1, k, argArr.map(function (f) { return [0, 'free(' + ea(k) + '.' + f.name + ');']; }));
+      if (k.dyn) p(1, 'free(' + k.av + ');');
+    });
+    shArr.forEach(function (f) { p(1, 'free(shared.' + f.name + ');'); });
+  }
+  p(1, 'return EXIT_SUCCESS;');
+  p(0, '}');
+
+  return out.join('\n') + '\n';
+}
+
+// ===== UI =====
+
+var state = {};
+var BLOCKS = ['A', 'B', 'C', 'D'];
+
+function el(id) { return document.getElementById(id); }
+
+function buildSigTable() {
+  var t = el('sigTable');
+  SIGNALS.forEach(function (s) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><label><input type="checkbox" id="b_' + s + '"> ' + s + '</label></td>' +
+      '<td><select id="b_' + s + '_act">' +
+      '<option value="stop">ustaw flagę stop i wyjdź z pętli sigwait</option>' +
+      '<option value="todo">TODO (własna akcja)</option>' +
+      '</select></td>';
+    t.appendChild(tr);
+  });
+}
+
+function buildFieldRows() {
+  var tb = el('fieldsBody');
+  tb.innerHTML = '';
+  state.fields.forEach(function (f, k) {
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-k', k);
+    tr.innerHTML =
+      '<td><select data-p="type">' +
+      '<option value="int">int</option><option value="intArr">int[]</option>' +
+      '<option value="mutex">pthread_mutex_t</option><option value="mutexArr">pthread_mutex_t[]</option>' +
+      '</select></td>' +
+      '<td><input type="text" class="fname" data-p="name" placeholder="nazwa"></td>' +
+      '<td><input type="text" class="fval" data-p="val"></td>' +
+      '<td><select data-p="loc"><option value="shared">shared_t</option><option value="args">args_t</option></select></td>' +
+      '<td><button type="button" data-del="1" title="usuń pole">✕</button></td>';
+    tb.appendChild(tr);
+    tr.querySelector('[data-p=type]').value = f.type;
+    tr.querySelector('[data-p=name]').value = f.name;
+    tr.querySelector('[data-p=val]').value = f.val;
+    tr.querySelector('[data-p=loc]').value = f.loc;
+  });
+}
+
+function buildKindRows() {
+  var tb = el('kindsBody');
+  tb.innerHTML = '';
+  state.kinds.forEach(function (kd, k) {
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-kk', k);
+    tr.innerHTML =
+      '<td><input type="text" class="kname" data-q="name" placeholder="nazwa funkcji"></td>' +
+      '<td><select data-q="count"><option value="1">1</option><option value="n">n</option>' +
+      '<option value="fixed">stała liczba</option></select></td>' +
+      '<td><input type="text" class="knum" data-q="num"></td>' +
+      '<td><button type="button" data-kdel="1" title="usuń rodzaj wątku">✕</button></td>';
+    tb.appendChild(tr);
+    tr.querySelector('[data-q=name]').value = kd.name;
+    tr.querySelector('[data-q=count]').value = kd.count;
+    tr.querySelector('[data-q=num]').value = kd.num;
+  });
+}
+
+// nowa nazwa rodzaju: worker2, worker3, ... (pierwsza wolna)
+function newKindName() {
+  var used = {};
+  state.kinds.forEach(function (kd) { used[String(kd.name).trim()] = true; });
+  for (var s = state.kinds.length + 1; ; s++) if (!used['worker' + s]) return 'worker' + s;
+}
+
+function controls() {
+  var ids = [];
+  Object.keys(DEFAULTS).forEach(function (k) {
+    if (k !== 'a_mode' && k !== 'b_where' && k !== 'fields' && k !== 'kinds') ids.push(k);
+  });
+  return ids;
+}
+
+function readFromDom(e) {
+  var t = e && e.target;
+  if (!t) return;
+  var p = t.getAttribute && t.getAttribute('data-p');
+  if (p) {
+    var k = parseInt(t.closest('tr').getAttribute('data-k'), 10);
+    state.fields[k][p] = t.value;
+    return;
+  }
+  var q = t.getAttribute && t.getAttribute('data-q');
+  if (q) {
+    var kk = parseInt(t.closest('tr').getAttribute('data-kk'), 10);
+    state.kinds[kk][q] = t.value;
+    return;
+  }
+  if (!t.id) return;
+  if (t.name === 'a_mode') { state.a_mode = t.value; return; }
+  if (t.name === 'b_where') { state.b_where = t.value; return; }
+  if (!(t.id in DEFAULTS)) return;
+  state[t.id] = t.type === 'checkbox' ? t.checked : t.value;
+}
+
+function setNotes(id, list) {
+  el(id).innerHTML = '';
+  list.forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = s;
+    el(id).appendChild(d);
+  });
+}
+
+function render() {
+  var res = normalize(state);
+  var forced = res.forced;
+
+  controls().forEach(function (id) {
+    var e = el(id);
+    var v = (id in forced) ? forced[id] : state[id];
+    if (e.type === 'checkbox') e.checked = !!v; else if (document.activeElement !== e) e.value = v;
+  });
+  el('a_mode_join').checked = state.a_mode !== 'detach';
+  el('a_mode_detach').checked = state.a_mode === 'detach';
+  el('b_where_thread').checked = state.b_where !== 'main';
+  el('b_where_main').checked = state.b_where === 'main';
+
+  // blokowanie pól: blok wyłączony albo opcja wymuszona
+  BLOCKS.forEach(function (b) {
+    var body = el(b + '_body');
+    var on = !!state[b] && !(b in forced);
+    body.classList.toggle('off', !on);
+    Array.prototype.forEach.call(body.querySelectorAll('input,select,button'), function (e) { e.disabled = !on; });
+  });
+  ['a_shared', 'a_counter', 'a_result', 'a_loop', 'b_alarm', 'c_endStop', 'c_endFinished', 'C', 'D'].forEach(function (id) {
+    if (id in forced) el(id).disabled = true;
+    else if (id === 'C' || id === 'D') el(id).disabled = false;   // checkboxy w legendzie
+  });
+  SIGNALS.forEach(function (s) {
+    if (state.B) el('b_' + s + '_act').disabled = !state['b_' + s];
+  });
+  if (state.B) el('b_alarm_s').disabled = !(state.b_alarm && !('b_alarm' in forced));
+  if (state.C && !('C' in forced)) el('c_iters').disabled = !state.c_endIter;
+
+  // wiersze rodzajów wątków
+  Array.prototype.forEach.call(el('kindsBody').children, function (tr, k) {
+    var kd = state.kinds[k];
+    tr.classList.toggle('off', !!res.kindOff[k]);
+    tr.querySelector('option[value=n]').textContent = res.o.n;
+    if (state.A) {
+      tr.querySelector('[data-q=num]').disabled = kd.count !== 'fixed';
+      tr.querySelector('[data-kdel]').disabled = state.kinds.length < 2;
+    }
+  });
+
+  // wiersze dodatkowych pól
+  Array.prototype.forEach.call(el('fieldsBody').children, function (tr, k) {
+    var f = state.fields[k];
+    tr.classList.toggle('off', !!res.rowOff[k]);
+    var val = tr.querySelector('[data-p=val]');
+    val.disabled = f.type === 'mutex';
+    val.placeholder = f.type === 'int' ? 'wartość' : (f.type === 'mutex' ? '' : 'rozmiar');
+  });
+
+  setNotes('notes_A', state.A ? res.notes.A : []);
+  setNotes('notes_B', state.B ? res.notes.B : []);
+  setNotes('notes_C', (state.C || 'C' in forced) ? res.notes.C : []);
+  setNotes('notes_D', res.notes.D);
+  setNotes('notes_F', res.notes.F);
+  el('globalNotes').textContent = res.notes.G.join(' ');
+
+  showCode(generate(res.o));
+}
+
+// ===== Tryb zmian: podświetlanie różnic względem punktu odniesienia =====
+// Wyświetlany tekst jest zawsze dokładnie tym, co generuje generate():
+// podświetlenia to tylko <span> wokół linii, a stare/usunięte linie są w title (nie kopiują się).
+var hl = { on: false, base: '', shown: null, cur: -1 };
+
+function escHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// diff linii (najdłuższy wspólny podciąg); zwraca operacje '=', '-', '+'
+function diffLines(a, b) {
+  var n = a.length, m = b.length, pre = 0, suf = 0, i, j, k;
+  while (pre < n && pre < m && a[pre] === b[pre]) pre++;
+  while (suf < n - pre && suf < m - pre && a[n - 1 - suf] === b[m - 1 - suf]) suf++;
+  var A = a.slice(pre, n - suf), B = b.slice(pre, m - suf), N = A.length, M = B.length, W = M + 1;
+  var L = new Uint32Array((N + 1) * (M + 1));
+  for (i = N - 1; i >= 0; i--)
+    for (j = M - 1; j >= 0; j--)
+      L[i * W + j] = A[i] === B[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+  var ops = [];
+  for (k = 0; k < pre; k++) ops.push({ t: '=', s: a[k] });
+  i = 0; j = 0;
+  while (i < N || j < M) {
+    if (i < N && j < M && A[i] === B[j]) { ops.push({ t: '=', s: A[i] }); i++; j++; }
+    else if (j < M && (i === N || L[i * W + j + 1] >= L[(i + 1) * W + j])) { ops.push({ t: '+', s: B[j] }); j++; }
+    else { ops.push({ t: '-', s: A[i] }); i++; }
+  }
+  for (k = n - suf; k < n; k++) ops.push({ t: '=', s: a[k] });
+  return ops;
+}
+
+// dla każdej linii nowego tekstu: '' | 'add' | 'mod', stare wersje i usunięcia przed linią
+function classify(oldText, newText) {
+  var b = newText.split('\n'), ops = diffLines(oldText.split('\n'), b);
+  var r = { lines: b, cls: [], tip: [], del: [], hunk: [], nAdd: 0, nDel: 0, nHunks: 0 };
+  for (var x = 0; x < b.length; x++) { r.cls.push(''); r.tip.push(''); r.del.push(''); r.hunk.push(false); }
+  var j = 0, k = 0;
+  while (k < ops.length) {
+    if (ops[k].t === '=') { j++; k++; continue; }
+    var dels = [], start = j;
+    while (k < ops.length && ops[k].t !== '=') {
+      if (ops[k].t === '-') dels.push(ops[k].s); else j++;
+      k++;
+    }
+    r.nDel += dels.length; r.nAdd += j - start; r.nHunks++;
+    // usunięta linia podobna do nowej = ta sama linia po przeróbce (żółta); reszta nowych = dodane (zielone)
+    var used = {}, gone = [];
+    dels.forEach(function (d) {
+      var best = -1, bs = 0.5;
+      for (var y = start; y < j; y++) {
+        if (used[y]) continue;
+        var s = similar(d, b[y]);
+        if (s > bs) { bs = s; best = y; }
+      }
+      if (best >= 0) { used[best] = true; r.tip[best] = 'Było:\n' + d; } else gone.push(d);
+    });
+    for (x = start; x < j; x++) r.cls[x] = used[x] ? 'mod' : 'add';
+    if (gone.length) {   // linie usunięte bez zamiennika: czerwona kreska nad miejscem
+      var at = Math.min(start, b.length - 1);
+      r.del[at] = (r.del[at] ? r.del[at] + '\n' : '') + gone.join('\n');
+    }
+    r.hunk[Math.min(start, b.length - 1)] = true;
+  }
+  return r;
+}
+
+// podobieństwo dwóch linii 0..1 (wspólne pary znaków, bez wcięć)
+function similar(x, y) {
+  x = x.trim(); y = y.trim();
+  if (x === y) return 1;
+  if (x.length < 2 || y.length < 2) return 0;
+  var bg = {}, hits = 0, i, g;
+  for (i = 0; i < x.length - 1; i++) { g = x.substr(i, 2); bg[g] = (bg[g] || 0) + 1; }
+  for (i = 0; i < y.length - 1; i++) { g = y.substr(i, 2); if (bg[g] > 0) { bg[g]--; hits++; } }
+  return 2 * hits / (x.length + y.length - 2);
+}
+
+function showCode(text) {
+  var out = el('out');
+  if (text === hl.shown) return;          // kod się nie zmienił: zostaw podświetlenie i przewinięcie
+  var prev = hl.shown;
+  hl.shown = text;
+  hl.cur = -1;
+  if (!hl.on) { out.textContent = text; return; }
+  var c = classify(hl.base, text);
+  var f = prev === null ? null : classify(prev, text);   // co zmieniło ostatnie kliknięcie
+  var html = [];
+  for (var j = 0; j < c.lines.length; j++) {
+    var cl = [], title = '';
+    if (c.cls[j]) { cl.push('c-' + c.cls[j]); title = c.tip[j]; }
+    if (c.del[j]) { cl.push('c-delmark'); title = (title ? title + '\n\n' : '') + 'Usunięto przed tą linią:\n' + c.del[j]; }
+    if (f && f.cls[j]) cl.push('c-fresh');
+    var line = escHtml(c.lines[j]);
+    if (cl.length) {
+      html.push('<span class="' + cl.join(' ') + '"' + (c.hunk[j] ? ' data-hunk="1"' : '') +
+                (title ? ' title="' + escHtml(title) + '"' : '') + '>' + line + '</span>');
+    } else {
+      html.push(line);
+    }
+  }
+  out.innerHTML = html.join('\n');
+  el('hlInfo').textContent = c.nHunks ? (c.nHunks + ' bl. zmian: +' + c.nAdd + ' / −' + c.nDel + ' linii') : 'brak zmian';
+  var first = out.querySelector('.c-fresh');               // pokaż, co dodało ostatnie kliknięcie
+  if (first) {
+    var r = first.getBoundingClientRect(), p = out.getBoundingClientRect();
+    if (r.top < p.top || r.bottom > p.bottom) first.scrollIntoView({ block: 'center' });
+  }
+}
+
+function redrawCode() {
+  var t = hl.shown;
+  hl.shown = null;     // wymuś przerysowanie bez „ostatniego kliknięcia”
+  showCode(t);
+}
+
+function hlGo(dir) {
+  var hs = el('out').querySelectorAll('[data-hunk]');
+  if (!hs.length) return;
+  hl.cur = hl.cur < 0 ? (dir > 0 ? 0 : hs.length - 1) : (hl.cur + dir + hs.length) % hs.length;
+  var h = hs[hl.cur];
+  h.scrollIntoView({ block: 'center' });
+  h.classList.add('c-flash');
+  setTimeout(function () { h.classList.remove('c-flash'); }, 700);
+  el('hlInfo').textContent = el('hlInfo').textContent.replace(/^(\d+\/)?/, (hl.cur + 1) + '/');
+}
+
+function copyCode() {
+  var text = el('out').textContent;
+  function ok() { el('copied').textContent = 'Skopiowano!'; setTimeout(function () { el('copied').textContent = ''; }, 1500); }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); ok(); } catch (err) { el('copied').textContent = 'Zaznacz kod i Ctrl+C'; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function init() {
+  buildSigTable();
+  Object.keys(DEFAULTS).forEach(function (k) { state[k] = DEFAULTS[k]; });
+  state.fields = [];
+  state.kinds = DEFAULTS.kinds.map(function (kd) { return { name: kd.name, count: kd.count, num: kd.num }; });
+  buildKindRows();
+  el('opts').addEventListener('change', function (e) { readFromDom(e); render(); });
+  el('opts').addEventListener('input', function (e) { readFromDom(e); render(); });
+  el('kindsBody').addEventListener('click', function (e) {
+    if (!e.target.getAttribute('data-kdel') || state.kinds.length < 2) return;
+    var k = parseInt(e.target.closest('tr').getAttribute('data-kk'), 10);
+    state.kinds.splice(k, 1);
+    buildKindRows();
+    render();
+  });
+  el('addKind').addEventListener('click', function () {
+    state.kinds.push({ name: newKindName(), count: '1', num: '2' });
+    buildKindRows();
+    render();
+    var rows = el('kindsBody').children;
+    var inp = rows[rows.length - 1].querySelector('[data-q=name]');
+    inp.focus();
+    inp.select();   // od razu można wpisać własną nazwę
+  });
+  el('fieldsBody').addEventListener('click', function (e) {
+    if (!e.target.getAttribute('data-del')) return;
+    var k = parseInt(e.target.closest('tr').getAttribute('data-k'), 10);
+    state.fields.splice(k, 1);
+    buildFieldRows();
+    render();
+  });
+  el('addField').addEventListener('click', function () {
+    state.fields.push({ type: 'int', name: '', val: '', loc: 'shared' });
+    buildFieldRows();
+    render();
+    var rows = el('fieldsBody').children;
+    rows[rows.length - 1].querySelector('[data-p=name]').focus();
+  });
+  el('copyBtn').addEventListener('click', copyCode);
+  el('hlMode').addEventListener('change', function () {
+    hl.on = this.checked;
+    hl.base = hl.shown;                          // punkt odniesienia = kod z tej chwili
+    el('hlCtl').classList.toggle('hidden', !hl.on);
+    el('hlLegend').classList.toggle('hidden', !hl.on);
+    redrawCode();
+  });
+  el('hlAccept').addEventListener('click', function () { hl.base = hl.shown; redrawCode(); });
+  el('hlPrev').addEventListener('click', function () { hlGo(-1); });
+  el('hlNext').addEventListener('click', function () { hlGo(1); });
+  render();
+}
+
+if (typeof document !== 'undefined') init();
+</script>
+</body>
+</html>
